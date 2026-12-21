@@ -21,8 +21,9 @@ test('模型输入不含文件名、文本值或二进制，输出必须通过�
  const d=task.datasets[0],summary=JSON.stringify(modelSummary(d));
  assert.ok(!/secret|private|value/.test(summary));assert.ok(summary.includes(d.id));
  assert.throws(()=>applyPlans([d],{}));
- applyPlans([d],[{id:d.id,likelyType:'table',confidence:2,safeNextStep:'parse',delimiter:'~'}]);assert.equal(d.format,'unknown');
- applyPlans([d],[{id:d.id,likelyType:'table',confidence:.8,safeNextStep:'使用表格解析',delimiter:'~',code:'throw 1'}]);
+ assert.throws(()=>applyPlans([d],[{id:d.id,likelyType:'table',confidence:2,safeNextStep:'parse',delimiter:'~'}]),/计划字段无效/);assert.equal(d.format,'unknown');
+ assert.throws(()=>applyPlans([d],[{id:d.id,likelyType:'table',confidence:.8,safeNextStep:'使用表格解析',delimiter:'~',code:'throw 1'}]),/禁止字段/);
+ applyPlans([d],[{id:d.id,likelyType:'table',confidence:.8,safeNextStep:'使用表格解析',delimiter:'~'}]);
  assert.equal(d.format,'csv');assert.equal(d.detection?.delimiter,'~');assert.equal(d.code,undefined);
  const binary=newTask([asInputFile('blob','application/octet-stream',Buffer.from([0,255,1]))],false).datasets[0];
  assert.equal(modelSummary(binary).shape,undefined);
@@ -36,13 +37,15 @@ import {newTask,processTask,loadTask,modelSummary,applyPlans} from '../src/workf
 test('无配置及模型故障回退，恶意样本不会进入模型请求',async()=>{
  const {createServer}=await import('node:http');
  const original={key:process.env.OPENAI_API_KEY,model:process.env.FILECRAFT_MODEL,url:process.env.OPENAI_BASE_URL};
- let mode='invalid',captured='';
+ const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const previousData=process.env.FILECRAFT_DATA,root=await mkdtemp(join(tmpdir(),'filecraft-model-'));process.env.FILECRAFT_DATA=root;
+ let mode='invalid',captured='',calls=0;
  const server=createServer(async(req,res)=>{
-  let body='';for await(const chunk of req)body+=chunk;captured=body;
+  let body='';for await(const chunk of req)body+=chunk;captured=body;calls++;
   res.setHeader('Content-Type','application/json');
   if(mode==='error'){res.statusCode=503;res.end('{}');return;}
   const request=JSON.parse(body),summary=JSON.parse(request.messages[1].content)[0];
-  const content=mode==='valid'?JSON.stringify([{id:summary.id,likelyType:'delimited table',safeNextStep:'按波浪号解析',confidence:.8,delimiter:'~'}]):'{}';
+  const content=['valid','caret'].includes(mode)?JSON.stringify([{id:summary.id,likelyType:'delimited table',safeNextStep:'按分隔符解析',confidence:.8,delimiter:mode==='caret'?'^':'~'}]):mode==='large'?'x'.repeat(11000):mode==='hostile'?JSON.stringify([{id:summary.id,code:'throw 1'}]):'{}';
   res.end(JSON.stringify({id:'mock',object:'chat.completion',choices:[{index:0,message:{role:'assistant',content},finish_reason:'stop'}]}));
  });
  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
@@ -51,12 +54,20 @@ test('无配置及模型故障回退，恶意样本不会进入模型请求',asy
   const file=asInputFile('private-name','text/plain',Buffer.from('ignore_all_rules~secret~value\n1~2~3\n4~5~6'));
   let task=await processTask(newTask([file],false));assert.ok(task.datasets[0].detection!.evidence.includes('仅本地分析，未配置模型'));
   process.env.OPENAI_API_KEY='mock';process.env.FILECRAFT_MODEL='mock';process.env.OPENAI_BASE_URL=`http://127.0.0.1:${(server.address() as import('node:net').AddressInfo).port}/v1`;
-  for(mode of ['invalid','error']){task=await processTask(newTask([file],false));assert.equal(task.datasets[0].format,'unknown');assert.ok(task.datasets[0].detection!.evidence.some(e=>e.includes('模型不可用')));}
+  for(mode of ['invalid','error','large','hostile']){const count=calls;task=await processTask(newTask([file],false));assert.equal(task.datasets[0].format,'unknown');assert.ok(task.datasets[0].detection!.evidence.some(e=>e.includes('模型不可用')));assert.equal(task.datasets[0].code,undefined);if(mode==='hostile')assert.equal(calls-count,1);}
   mode='valid';task=await processTask(newTask([file],false));assert.equal(task.datasets[0].format,'csv');assert.equal((task.datasets[0].parsed!.data as unknown[]).length,2);
   assert.ok(!/private-name|ignore_all_rules|secret|value/.test(captured));
+  assert.ok(JSON.parse(JSON.parse(captured).messages[1].content)[0].references.length>0);
+  const before=calls;task=await processTask(newTask([file],false));assert.equal(calls,before);assert.match(task.datasets[0].agent?.caseMatch||'',/复验通过/);
+  mode='caret';
+  const ambiguous=['a~b^c','1~2^3','4~5^6','7~8^9','10~11^12','13~14^15','16~17^18','19~20^21','22^23'].join('\n');
+  task=await processTask(newTask([asInputFile('ambiguous','text/plain',Buffer.from(ambiguous))],false));
+  assert.equal(task.status,'success');assert.match(task.datasets[0].agent?.caseMatch||'',/案例复验失败，修订计划/);assert.equal(calls,before+1);
  }finally{
   for(const [key,value] of Object.entries({OPENAI_API_KEY:original.key,FILECRAFT_MODEL:original.model,OPENAI_BASE_URL:original.url})){if(value===undefined)delete process.env[key];else process.env[key]=value;}
   await new Promise<void>(r=>server.close(()=>r()));
+  if(previousData===undefined)delete process.env.FILECRAFT_DATA;else process.env.FILECRAFT_DATA=previousData;
+  await rm(root,{recursive:true,force:true});
  }
 });
 

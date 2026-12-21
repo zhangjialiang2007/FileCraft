@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test';
 
+test('案例跨任务复用在界面显示并保留当前输入验证',async({page})=>{
+ await page.goto('/');
+ const data={files:[{name:'seed.txt',text:'a^b\n1^2'}],render:false,description:'分隔符为^'};
+ const seeded=await (await page.request.post('/api/tasks',{data})).json();expect(seeded.datasets[0].agent.caseId).toBeTruthy();
+ await page.locator('#files').setInputFiles({name:'reuse.txt',mimeType:'text/plain',buffer:Buffer.from('a^b\n3^4')});
+ await page.locator('#process').click();await expect(page.locator('#data-content')).toContainText('3');
+ await expect(page.locator('#datasets')).toContainText('当前输入隔离复验通过');
+ await page.getByText('资料、验证与复用记录',{exact:true}).click();await expect(page.locator('#datasets')).toContainText('公开入口 v1 契约通过');
+});
+
 test('单文件网格、下载与重复加载基线',async({page},testInfo)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.getByRole('button',{name:/示例/})).toHaveCount(0);
  await page.locator('#files').setInputFiles({name:'input.json',mimeType:'application/json',buffer:Buffer.from('{"meshes":[{"positions":[[0,0,0],[1,0,0],[0,1,0]]}]}')});

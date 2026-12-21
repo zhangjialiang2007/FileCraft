@@ -103,6 +103,17 @@ async function parse(){
     details.append(element('summary',`识别：${d.format==='unknown'?'未确定':d.format} · 置信度 ${Math.round(d.detection.confidence*100)}%`),element('p',d.detection.evidence.join('；')));
     if(d.detection.preview)details.append(element('pre',d.detection.preview));info.append(details);
   }
+  if(d.agent){
+    const trace=element('details');trace.append(element('summary','资料、验证与复用记录'));
+    for(const source of d.agent.sources)trace.append(element('p',`${source.id} · ${source.version||source.retrievedAt||'未标版本'} · ${source.summary}`));
+    if(d.agent.planDigest)trace.append(element('p',`计划摘要 ${d.agent.planDigest.slice(0,16)}`));
+    if(d.agent.caseMatch)trace.append(element('p',d.agent.caseMatch));
+    if(d.agent.caseId)trace.append(element('p',`案例 ${d.agent.caseId.slice(0,16)}`));
+    for(const repair of d.agent.repairs)trace.append(element('p',`第 ${repair.attempt} 轮 · ${repair.diagnostic} · ${repair.passed?'验证通过':'未通过'}`));
+    if(d.agent.verification)trace.append(element('p',d.agent.verification.join('；')));
+    if(d.agent.storageDiagnostic)trace.append(element('p',d.agent.storageDiagnostic));
+    info.append(trace);
+  }
   row.append(info);$('datasets').append(row);
   if(!d.parsed){
     $('message').textContent=incomplete;
