@@ -4,12 +4,20 @@ export async function classify(file){
   const decode=(start=0,end=size)=>new TextDecoder().decode(new Uint8Array(bytes,start,end-start));
   const head=decode(0,Math.min(size,65536));
   const result=(format,evidence)=>({format,evidence});
-  const unknown=result(null,'模型证据不足');
+  const unknown=result(null,'未匹配受支持的模型签名和结构，按通用文件继续识别');
+  // 仅保留生成代码需要的结构信息，图片、URI、节点名留在浏览器。
+  function scene(format,data){
+    if(data?.asset?.version!=='2.0'||!['nodes','meshes','scenes'].some(k=>Array.isArray(data[k])&&data[k].length))return unknown;
+    const meshes=Array.isArray(data.meshes)?data.meshes.length:0,images=Array.isArray(data.images)?data.images.length:0;
+    const features={meshes,images,uv:!!meshes&&data.meshes.some(m=>Array.isArray(m?.primitives)&&m.primitives.some(p=>p?.attributes?.TEXCOORD_0!=null)),
+      meshopt:Array.isArray(data.extensionsUsed)&&data.extensionsUsed.includes('EXT_meshopt_compression')};
+    return {format,features,evidence:`${format==='glb'?'GLB 头、长度、JSON 块匹配':'glTF JSON'}，资源版本 2.0，${meshes} 个网格，${images} 张图片`};
+  }
   if(head.startsWith('glTF')){
     if(size<24||view.getUint32(4,true)!==2||view.getUint32(8,true)!==size||view.getUint32(16,true)!==0x4e4f534a)return unknown;
     const length=view.getUint32(12,true);
     if(length%4||length>size-20)return unknown;
-    try{if(JSON.parse(decode(20,20+length))?.asset?.version==='2.0')return result('glb','GLB 2 文件头、长度和 JSON 资源版本一致');}catch{}
+    try{return scene('glb',JSON.parse(decode(20,20+length)));}catch{}
     return unknown;
   }
   if(head.startsWith('Kaydara FBX Binary  \0\x1a\0')&&size>40&&view.getUint32(23,true)>=6000&&view.getUint32(23,true)<9000)return result('fbx','FBX 二进制签名及版本号匹配');
@@ -20,7 +28,7 @@ export async function classify(file){
   if(/^\s*[\[{]/.test(text)){
     try{
       const data=JSON.parse(text);
-      if(data?.asset?.version==='2.0'&&['scenes','nodes','meshes','buffers'].some(k=>Array.isArray(data[k])))return result('gltf','glTF 2.0 资源版本及场景结构匹配');
+      if(data?.asset?.version==='2.0')return scene('gltf',data);
       return result(null,'普通 JSON，未发现 glTF 场景结构');
     }catch{return unknown;}
   }

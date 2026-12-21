@@ -36,7 +36,7 @@ function clearResults(){
   // 同一画布不能在 WebGL 1 与 WebGL 2 间切换，更换文件时重建画布。
   const canvas=$('scene'),fresh=canvas.cloneNode(false);
   fresh.onclick=canvas.onclick;fresh.style.visibility='';canvas.replaceWith(fresh);
-  pendingTexture=false;delete window.filecraftMetrics;
+  pendingTexture=false;lastRenderError='';delete window.filecraftMetrics;
 }
 function selectFile(list){
   if(busy||step!==0)return;
@@ -53,11 +53,16 @@ $('dropzone').ondrop=e=>{e.preventDefault();selectFile(e.dataTransfer.files);};
 let online=false,chatText='';
 $('mode').textContent='本地模式';
 fetch('/api/chat').then(r=>r.json()).then(({enabled})=>{
-  online=enabled;if(online)$('mode').textContent='回车发送至模型，请勿输入敏感信息';
+  online=enabled;if(online)$('mode').textContent='在线模式 · 渲染会发送结构摘要、说明和诊断，请勿输入敏感信息';
 }).catch(()=>{});
-const renderHelp='可输入“检查纹理”“修复白模”“恢复原材质”“基础色”“线框”或“重置视角”。';
+let classification,previousCode='',instructions='';
+const renderHelp='可输入“检查纹理”“修复白模”“线框”，或“重新生成代码，改为俯视并增加亮度”。';
 const labels={standard:'原始材质',texture:'直接贴图',basic:'基础色',wire:'线框'};
-let pendingTexture=false;
+let pendingTexture=false,lastRenderError='';
+function rebuildCanvas(){
+  const canvas=$('scene'),fresh=canvas.cloneNode(false);
+  fresh.onclick=canvas.onclick;canvas.replaceWith(fresh);return fresh;
+}
 function localAction(text){
   const texture=/白模|纯白|纹理|贴图|材质|UV/i.test(text);
   if(/不要|不必|先别|仅解释|为什么|原因|检查|诊断/.test(text))return texture?'diagnose':null;
@@ -65,13 +70,20 @@ function localAction(text){
   if(/线框/.test(text))return 'wire';
   if(/基础色|纯色/.test(text)&&!/基础色贴图/.test(text))return 'basic';
   if(/原始?材质|原始配色|恢复默认/.test(text))return 'standard';
-  if(texture||/修改|重绘|重试|重新渲染|修复|解决一下/.test(text))return texture||pendingTexture?'texture':'standard';
+  if(/重建|重新加载/.test(text)||lastRenderError&&/修改|重绘|重试|重新渲染|修复|解决/.test(text))return 'rebuild';
+  if(texture||/修改|重绘|重试|重新渲染|修复|解决一下/.test(text))return texture||pendingTexture?'texture':'rebuild';
 }
 function applyAction(action){
+  if(busy)return say('正在渲染，请等待本轮完成。');
+  if(action==='rebuild'){
+    renderer?.dispose();renderer=null;pendingTexture=false;
+    delete window.filecraftMetrics;$('metrics').textContent='';
+    return run('standard');
+  }
   if(action==='fit'){renderer?.fit();return say(renderer?'视角已重置。':recovery);}
   if(action==='diagnose'){
     pendingTexture=true;
-    return say(renderer?.diagnose?.()||'当前预览没有可用的纹理诊断。');
+    return say(lastRenderError||renderer?.diagnose?.()||'当前预览没有可用的纹理诊断。');
   }
   if(!Object.hasOwn(labels,action))return say(renderHelp);
   if(action==='texture'&&!renderer?.change)action='standard';
@@ -86,13 +98,16 @@ function send(ask=false){
   say(text,'user');$('description').value='';
   if(!ask)return;
   if(preview){
-    const action=localAction(text);
+    const rewrite=/重写|重新生成|修改代码|双面|红色|蓝色|视角调整|俯视|顶视|正视|提亮|亮度|重算法线|灯光/.test(text)&&!/不要|先别|为什么|仅解释/.test(text);
+    const action=rewrite?'rebuild':localAction(text);
+    if(action==='rebuild'||!renderer)instructions=[instructions,text].join('\n').slice(-2000);
     if(action)return applyAction(action);
     if(!online)return say(renderHelp);
     // 只接收受支持的操作名，过期响应不得修改已切换的文件或视图。
     const current=renderer,source=file,last=$('history').lastChild;
-    api('/api/chat',{text,preview:true}).then(data=>{
+    api('/api/chat',{text,preview:true,diagnostic:lastRenderError.slice(0,2000)}).then(data=>{
       if(file!==source||renderer!==current||step!==2||last!==$('history').lastChild)return;
+      if(data.action==='rebuild'&&current)instructions=[instructions,text].join('\n').slice(-2000);
       if(data.action)applyAction(data.action);else say(data.reply||renderHelp);
     }).catch(()=>{if(last===$('history').lastChild&&step===2)say('在线助手暂不可用，仍可本地操作。'+renderHelp);});
     return;
@@ -117,8 +132,10 @@ async function parse(){
   if(step===0&&reached&&!confirm('重新解析会覆盖后续结果，是否继续？'))return;
   const waiting=task?.status==='waiting'?task:null;
   clearResults();submitted=description;go(1);$('message').textContent='正在识别文件…';
-  const classification=await classify(file);
+  classification=await classify(file);
+  previousCode='';instructions=description;
   model=classification.format;
+  if(!model)say(`文件分类员：${classification.evidence}。`);
   if(model){
     $('datasets').textContent=file.name;$('message').textContent=modelMessage;
     say(`文件分类员：${classification.evidence}。${modelMessage}`);return;
@@ -166,30 +183,50 @@ async function renderModel(mode){
       const result=renderer.change(mode);
       say(`已切换到${labels[mode]}并重新渲染，画面验证通过。${renderer.diagnose()}`);
       return result;
-    }catch(error){say(`修改失败，已恢复原画面：${error.message}`);return window.filecraftMetrics;}
+    }catch(error){
+      lastRenderError=`材质修改失败：${error.message}`;
+      try{renderer.verify();}catch{throw error;}
+      $('scene-state').textContent=lastRenderError+'，旧画面验证通过并保留。';
+      notice(lastRenderError);say($('scene-state').textContent);
+      return null;
+    }
   }
   renderer?.dispose();renderer=null;
-  const canvas=$('scene');canvas.style.visibility='hidden';
+  let canvas=rebuildCanvas();canvas.style.visibility='hidden';
+  const failures=[];
   for(let attempt=0;attempt<2;attempt++){
     const label=labels[mode];
-    $('scene-state').textContent=`${attempt?'修正并重试':'生成并验证'} ${model.toUpperCase()} 渲染代码（${label}）…`;
-    let candidate;
+    $('scene-state').textContent=`模型文件渲染员正在${attempt?'修订':'生成'} ${model.toUpperCase()} 渲染代码…`;
+    let candidate,stage='生成与编译';
+    $('render-download').hidden=true;
     try{
-      // 浏览器会缓存导入失败的模块，用户重新发起时允许再次获取。
-      const path=`/model/${model}/${mode}.mjs`;
-      const module=await import(mode==='standard'?path:`${path}?request=${Date.now()}`);
+      const job=await api('/api/model/render',{...classification,mode,instructions,previous:previousCode,
+        diagnostic:failures.at(-1)||lastRenderError,retry:Boolean(attempt)});
+      previousCode=job.script;
+      const trace=element('details');
+      trace.append(element('summary',`模型文件渲染员 · ${job.author} · ${job.id.slice(0,10)}`),element('p',job.source),element('pre',job.entry));
+      $('history').append(trace);$('history').scrollTop=$('history').scrollHeight;
+      stage='模块导入';
+      const path=`/model/${model}/${mode}.mjs?id=${job.id}&request=${crypto.randomUUID()}`;
+      const module=await import(path);
+      stage='加载与绘制';
       candidate=await module.render(canvas,file,onStatus);
+      stage='首帧验证';
       const result=candidate.verify();
+      if(!result?.vertices||result.status==='failed'||result.visiblePixels===0)throw Error('未检测到可见图元');
+      // 候选画布保持隐藏，验证通过才交给展示页。
       renderer=candidate;
+      const link=$('render-download');link.href=path;link.download=`${model}-renderer.mjs`;link.hidden=false;
       say(`结果展示员：${model.toUpperCase()} ${label}预览已通过 WebGL 画面验证。`);
       if(renderer.diagnose)say(renderer.diagnose()+'\n'+renderHelp);
       return result;
     }catch(error){
       candidate?.dispose();
-      if(attempt)throw new Error(`渲染失败，已重试一次：${error.message}`);
-      // 依据实际绘制诊断选择替代方案，避免反复执行同一段代码。
-      mode=mode!=='wire'&&/图元|三角形/.test(error.message)?'wire':mode==='basic'?'wire':'basic';
-      say(`模型文件渲染员：${error.message}。改用${mode==='wire'?'线框':'基础色'}重试。`);
+      failures.push(`${label} · ${stage}：${error.message}`);
+      if(attempt)throw new Error(`渲染失败，已重试一次：${failures.join('；')}`);
+      canvas=rebuildCanvas();canvas.style.visibility='hidden';
+      if(stage==='首帧验证')mode=mode==='wire'?'basic':'wire';
+      say(`模型文件渲染员：${failures[0]}。重新核对加载接口并修订代码，自动重试一次。`);
     }
   }
 }
@@ -204,6 +241,8 @@ async function render(mode){
     renderer=createRenderer($('scene'),task.datasets,onStatus);
     result=renderer.verify();
   }
+  if(!result)return;
+  lastRenderError='';
   $('scene').style.visibility='visible';window.filecraftMetrics=result;
   $('scene-state').textContent='';$('metrics').textContent=`${result.vertices.toLocaleString()} 顶点 · 首帧 ${result.firstFrameMs.toFixed(1)} ms · 拖动旋转，滚轮缩放`;
   if(!model){
@@ -225,6 +264,7 @@ async function run(mode){
     if(step===2){
       $('scene-state').textContent=model?'渲染失败。'+recovery:'渲染未完成';
       renderer?.dispose();renderer=null;reached=1;
+      lastRenderError=error.message;delete window.filecraftMetrics;$('metrics').textContent='';
     }
     notice(error.message);say(error.message+(model?'\n'+recovery:''));
   }finally{busy=false;update();}

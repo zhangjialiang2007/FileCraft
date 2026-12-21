@@ -16,7 +16,7 @@ app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) { res.status(403).json({ error: '不允许跨站请求' }); return; }
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'");
   next();
 });
 app.use(express.json({ limit: '128mb' }));
@@ -30,8 +30,9 @@ app.post('/api/chat', async (req,res)=>{
   if(typeof text!=='string'||!text.trim()||text.length>4000){res.status(400).json({error:'请输入 1 至 4000 字符'});return;}
   try{
     const preview=req.body?.preview===true;
-    const reply=await chat(text,preview);
-    const action=preview&&reply?.trim().match(/^ACTION:(diagnose|texture|standard|basic|wire|fit)$/)?.[1];
+    const diagnostic=preview&&typeof req.body?.diagnostic==='string'?req.body.diagnostic.slice(0,2000):'';
+    const reply=await chat(text,preview,diagnostic);
+    const action=preview&&reply?.trim().match(/^ACTION:(diagnose|texture|standard|basic|wire|fit|rebuild)$/)?.[1];
     res.json(action?{action}:{reply});
   }
   catch{res.status(503).json({error:'助手暂时不可用，仍可继续解析'});}
@@ -91,36 +92,14 @@ app.get('/api/tasks/:id/render-code', async (req, res) => {
   if (!['success','partial'].includes(task.rendering.status) || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染尚未通过浏览器实际绘制验证' }); return; }
   res.setHeader('Content-Disposition', 'attachment; filename="renderer.mjs"');res.type('application/javascript').send(renderer);
 });
-// 只从本地已锁定版本的 Three.js 官方加载器生成模块，不拼接文件内容或对话文本。
-const loaders=new Map([['obj','OBJLoader'],['fbx','FBXLoader'],['gltf','GLTFLoader'],['glb','GLTFLoader'],['stl','STLLoader'],['ply','PLYLoader']]);
-const bundles=new Map<string,Promise<string>>();
-async function generateModelRenderer(loader:string,mode:string){
-  const parse=loader==='OBJLoader'?'loader.parse(new TextDecoder().decode(bytes))':
-    loader==='FBXLoader'?'loader.parse(bytes, "")':'new Mesh(loader.parse(bytes))';
-  const contents=`import {${loader}} from 'three/addons/loaders/${loader}.js';
-    import {Mesh} from 'three';
-    import {loadModel} from './src/model.mjs';
-    import {createRenderer} from './public/renderer.mjs';
-    export async function render(canvas,file,status){
-      const data=await loadModel(file,'${mode}',async (manager,bytes)=>{
-        const loader=new ${loader}(manager);
-        return ${parse};
-      });
-      return createRenderer(canvas,[data],status);
-    }`;
-  // glTF 直接绘制原始场景，避免转换成点列时丢失 UV、纹理和材质。
-  const entry=loader==='GLTFLoader'?`import {renderGltf} from './src/gltf-view.mjs';
-    export const render=(canvas,file,status)=>renderGltf(canvas,file,status,'${mode}');`:contents;
-  const {build}=await import('esbuild');
-  const output=await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,write:false});
-  return output.outputFiles[0].text;
-}
+import { generateModel, modelBundle } from './model-agent.ts';
+app.post('/api/model/render',async(req,res)=>res.json(await generateModel(req.body)));
 app.get('/model/:format/:mode.mjs',async(req,res)=>{
-  const loader=loaders.get(req.params.format),mode=req.params.mode;
-  if(!loader||!['standard','basic','wire'].includes(mode)){res.sendStatus(404);return;}
-  const key=`${loader}:${mode}`;
-  if(!bundles.has(key))bundles.set(key,generateModelRenderer(loader,mode).catch(error=>{bundles.delete(key);throw error;}));
-  res.type('application/javascript').send(await bundles.get(key));
+  const {format,mode}=req.params;
+  const id=req.query.id??(await generateModel({format,mode},false)).id;
+  const code=modelBundle(format,mode,id);
+  if(!code){res.sendStatus(404);return;}
+  res.type('application/javascript').send(await code);
 });
 app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });

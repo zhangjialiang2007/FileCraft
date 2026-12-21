@@ -106,12 +106,59 @@ test('渲染模块语法错误只自动重试一次，用户可用对话切换�
  await expect(page.locator('#metrics')).toContainText('6 顶点');expect(urls).toHaveLength(3);
 });
 
+test('对话重新加载可恢复失败的默认模块且不复用失败缓存',async({page})=>{
+ const urls:string[]=[];
+ await page.route('**/model/obj/*.mjs*',route=>{
+  urls.push(route.request().url());
+  return urls.length<=2?route.fulfill({contentType:'application/javascript',body:'export const broken = ;'}):route.continue();
+ });
+ await page.goto('/');
+ await page.locator('#files').setInputFiles({name:'mesh.obj',mimeType:'text/plain',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#scene-state')).toContainText('渲染失败');
+ expect(await page.evaluate(()=>(window as any).filecraftMetrics)).toBeUndefined();
+ await page.locator('#description').fill('修改渲染问题，重新渲染');await page.locator('#description').press('Enter');
+ await expect(page.locator('#metrics')).toContainText('3 顶点');
+ expect(urls).toHaveLength(3);expect(urls[0]).not.toBe(urls[2]);
+ expect(new URL(urls[2]).pathname).toContain('/standard.mjs');
+});
+
+test('材质修改失败保留错误和经验证的旧画面',async({page})=>{
+ await page.route('**/model/obj/*.mjs*',route=>route.fulfill({contentType:'application/javascript',body:`
+ export async function render(){return {verify(){return {vertices:3,firstFrameMs:1}},diagnose(){return '原材质'},dispose(){},change(){throw Error('材质测试错误')}}}
+ `}));
+ await page.goto('/');
+ await page.locator('#files').setInputFiles({name:'mesh.obj',mimeType:'text/plain',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#metrics')).toContainText('3 顶点');
+ await page.locator('#description').fill('线框');await page.locator('#description').press('Enter');
+ await expect(page.locator('#scene-state')).toContainText('材质修改失败');
+ await expect(page.locator('#scene-state')).toContainText('旧画面验证通过');
+ await expect(page.locator('#notice')).toContainText('材质测试错误');
+});
+
 test('OBJ 直接预览不提交解析任务',async({page})=>{
  let tasks=0;page.on('request',r=>{if(r.url().endsWith('/api/tasks'))tasks++;});await page.goto('/');
  await page.locator('#files').setInputFiles({name:'mesh.obj',mimeType:'text/plain',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});
  await page.locator('#process').click();await expect(page.locator('#message')).toContainText('当前文件为模型文件');
  await page.locator('#process').click();await expect(page.locator('#metrics')).toContainText('3 顶点');expect(tasks).toBe(0);
  await page.locator('#back').click();await page.locator('#forward').click();await expect(page.locator('#scene')).toBeVisible();
+});
+
+test('对话重写场景代码后重新编译并改变实际像素',async({page})=>{
+ const ids:string[]=[];
+ page.on('request',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/model/'))ids.push(u.searchParams.get('id')!);});
+ await page.goto('/');
+ await page.locator('#files').setInputFiles({name:'mesh.dat',mimeType:'application/octet-stream',buffer:Buffer.from('v -1 -1 0\nv 1 -1 0\nv 0 1 0\nf 1 2 3')});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#metrics')).toContainText('3 顶点');
+ const pixel=()=>page.evaluate(()=>{const c=document.querySelector<HTMLCanvasElement>('#scene')!,gl=c.getContext('webgl2')!,p=new Uint8Array(4);gl.readPixels(c.width/2,c.height/2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p);});
+ expect((await pixel())[1]).toBeGreaterThan(20);
+ await page.locator('#description').fill('重写代码，改为红色，正视');await page.locator('#description').press('Enter');
+ await expect(page.locator('#history pre').last()).toContainText('setRGB(1,0,0)');
+ await expect(page.locator('#description')).toBeEnabled();
+ expect(ids).toHaveLength(2);expect(ids[1]).not.toEqual(ids[0]);
+ const [red,green,blue]=await pixel();expect(red).toBeGreaterThan(100);expect(Math.max(green,blue)).toBeLessThan(5);
 });
 
 test('任意二进制 MIME 上传保留字节并按 PNG 签名分析',async({page})=>{
