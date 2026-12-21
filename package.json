@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
     "start": "node --env-file-if-exists=.env --import tsx src/server.ts",
+    "stop": "node --import tsx src/service-control.ts",
+    "restart": "npm run stop && npm run start",
     "build": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "playwright test"

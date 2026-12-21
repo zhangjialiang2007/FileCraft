@@ -1,6 +1,8 @@
 import express from 'express';
 import Busboy from 'busboy';
 import { readFile } from 'node:fs/promises';
+import { writeFileSync, readFileSync, unlinkSync } from 'node:fs';
+import { pidFile } from './service-control.ts';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chat, newTask, processTask, loadTask, answerTask, saveTask } from './workflow.ts';
@@ -117,5 +119,14 @@ app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`FileCraft http://127.0.0.1:${port}`));
+  app.listen(port, process.env.HOST || '127.0.0.1', () => {
+    writeFileSync(pidFile, String(process.pid));
+    console.log(`FileCraft http://127.0.0.1:${port}`);
+  });
+  // watch 重启时仅清理当前进程持有的记录。
+  process.on('exit', () => {
+    try {
+      if (readFileSync(pidFile, 'utf8') === String(process.pid)) unlinkSync(pidFile);
+    } catch {}
+  });
 }
