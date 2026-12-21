@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('5 万顶点、相机运动、资源清理及上下文恢复',async({page})=>{
  await page.goto('/');
+ await page.locator('#preview').evaluate(panel=>panel.removeAttribute('hidden'));
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);
   const canvas=document.getElementById('scene') as HTMLCanvasElement;
@@ -18,6 +19,7 @@ test('5 万顶点、相机运动、资源清理及上下文恢复',async({page})
 
 test('透明图元排序不依赖提交顺序，空帧修复有界',async({page})=>{
  await page.goto('/');
+ await page.locator('#preview').evaluate(panel=>panel.removeAttribute('hidden'));
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);
   const canvas=document.getElementById('scene') as HTMLCanvasElement;
@@ -35,6 +37,7 @@ test('透明图元排序不依赖提交顺序，空帧修复有界',async({page}
 
 test('黑色材质和源坐标拾取',async({page})=>{
  await page.goto('/');
+ await page.locator('#preview').evaluate(panel=>panel.removeAttribute('hidden'));
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);
   const canvas=document.getElementById('scene') as HTMLCanvasElement;
@@ -47,6 +50,7 @@ test('黑色材质和源坐标拾取',async({page})=>{
 
 test('拒绝联合绘制，单文件重绘一致',async({page})=>{
  await page.goto('/');
+ await page.locator('#preview').evaluate(panel=>panel.removeAttribute('hidden'));
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);const canvas=document.getElementById('scene') as HTMLCanvasElement;
   const parsed={coordinates:{crs:'local',unit:'m'},geometries:[{mode:'triangles',positions:[[0,0,0],[1,1,0],[2,0,0]]}]};

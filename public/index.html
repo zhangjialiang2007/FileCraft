@@ -1,30 +1,47 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FileCraft · 数据工作台</title><link rel="stylesheet" href="/style.css"></head>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FileCraft · 文件解析</title><link rel="stylesheet" href="/style.css">
+</head>
 <body>
-<header><a class="brand" href="/">F<span>FileCraft</span></a><span class="header-label">数据解析与空间可视化</span><span class="local">本地工作空间</span></header>
 <main>
-<section class="intro"><div><span class="eyebrow">FILE TO SCENE</span><h1>让数据，呈现空间。</h1><p>解析源文件，检查结构，以同源代码构建可追溯的交互场景。</p></div><div class="workflow">01 导入数据 <span>→</span> 02 验证解析 <span>→</span> 03 探索场景</div></section>
-<div class="workspace">
-<aside class="panel import-panel"><div class="section-title"><h2>数据源</h2></div>
-<label class="dropzone" id="dropzone"><input id="files" type="file"><span class="upload-icon">↑</span><strong>选择或拖入一个文件</strong><span>自动识别内容格式与文件特征</span><small>文件大小不超过 10 MiB</small></label>
-<div id="file-list" class="file-list"><p class="muted">尚未选择文件</p></div>
-<label class="field-label" for="description">数据说明 <span>可选</span></label><textarea id="description" rows="3" placeholder="可补充文件用途或数据结构"></textarea>
-<div class="option"><div><strong>生成交互场景</strong><small>解析完成后验证并渲染空间数据</small></div><input id="render" type="checkbox" checked aria-label="生成交互场景"></div>
-<button id="process" class="primary">解析并查看结果 <span>→</span></button>
-<p class="footnote">解析始终执行。源坐标保持不变，文件默认仅在本地处理。</p>
-<div id="question" hidden><h3>确认数据含义</h3><p id="question-text"></p><textarea id="answer" placeholder="请补充数据说明"></textarea><button id="submit-answer" class="primary">提交唯一一次答复</button></div>
-</aside>
-<section class="results">
-<div class="panel scene-panel"><div class="scene-toolbar"><div><span class="eyebrow">SCENE EXPLORER</span><h2>交互场景 <span id="scene-state" class="tag">等待数据</span></h2></div><div class="tools"><button id="fit">适应窗口</button><a id="render-download" class="button" hidden>下载渲染代码</a></div></div>
-<div class="viewport"><canvas id="scene" aria-label="三维场景"></canvas><div id="empty-scene" class="empty-scene"><div class="wire-cube">◇</div><h3>空间，从一份数据开始</h3><p>解析出空间数据后，可在这里查看渲染结果</p></div><span class="axis">Y ↑ &nbsp; X → &nbsp; Z ↗</span><span class="viewport-hint">拖动旋转 · 滚轮缩放</span></div>
-<div class="scene-footer"><span id="metrics">WebGL</span></div></div>
-<div class="panel data-panel"><div class="section-title"><div><span class="eyebrow">PARSED DATA</span><h2>解析结果</h2></div><span id="task-state" class="muted">尚未开始</span></div>
-<div id="datasets" class="datasets"><div class="empty-data">选择文件并解析后，在这里查看结果。</div></div>
-<div id="data-view" hidden><div class="data-toolbar"><strong id="data-title"></strong><div><button id="previous">上一页</button><span id="page-label"></span><button id="next">下一页</button><button id="json-download">下载解析数据</button></div></div><pre id="data-content"></pre></div>
-</div>
-</section></div>
-<div id="notice" role="status"></div>
-<footer><span>FILECRAFT / WORKBENCH 0.1</span><span>先验证代码，再呈现结果。</span></footer>
-</main><script type="module" src="/app.mjs"></script>
+  <section id="work" class="initial">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#3462df" d="M2 2h24v7H10v17H2z"/><path fill="#72a0ff" d="M13 12h10v6H13z"/></svg>FileCraft</div>
+    <div id="source">
+      <h1>数据源</h1>
+      <label id="dropzone"><input id="files" type="file">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="#e2ebff" d="M10 5h18l10 10v27H10z"/><path d="M28 5v11h10M24 34V21m-6 6 6-6 6 6"/></svg>
+        <strong id="file-list">点击选择或拖入文件</strong><small id="size">一次上传一个文件，大小不超过 10 MiB</small>
+      </label>
+    </div>
+    <section id="results" hidden>
+      <h1>解析结果</h1>
+      <div class="panel"><div id="datasets"></div><p id="message" role="status"></p>
+        <div id="data-view" hidden>
+          <div class="tools"><button id="json-download">下载解析数据</button><span id="pages"><button id="previous">上一页</button> <span id="page-label"></span> <button id="next">下一页</button></span></div>
+          <pre id="data-content"></pre>
+        </div>
+      </div>
+    </section>
+    <section id="preview" hidden>
+      <div class="tools"><h1>渲染结果</h1><a id="render-download" hidden>下载渲染代码</a><button id="fit">适应窗口</button></div>
+      <div id="viewport"><canvas id="scene" aria-label="三维场景"></canvas><p id="scene-state" role="status"></p></div>
+      <small id="metrics"></small>
+    </section>
+    <div id="notice" role="alert"></div>
+    <div class="actions">
+      <button id="back" hidden>上一步</button><button id="forward" hidden>下一步</button><button id="process">解析文件</button>
+    </div>
+  </section>
+  <aside>
+    <h2><span class="spark" aria-hidden="true">✦</span> 解析助手 <small id="mode"></small></h2>
+    <div id="history" role="log" aria-label="历史信息"><p>选择文件后，您可以在这里补充行业、文件用途和字段含义。</p></div>
+    <div class="composer">
+      <textarea id="description" aria-label="与解析助手交互" maxlength="4000" rows="4" placeholder="请输入文件应用行业，存储内容等说明信息，便于文件解析"></textarea>
+      <small>Enter 发送 · Shift + Enter 换行</small>
+    </div>
+  </aside>
+</main>
+<script type="module" src="/app.mjs"></script>
 </body></html>

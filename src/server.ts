@@ -3,7 +3,7 @@ import Busboy from 'busboy';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { newTask, processTask, loadTask, answerTask, saveTask } from './workflow.ts';
+import { chat, newTask, processTask, loadTask, answerTask, saveTask } from './workflow.ts';
 import { digest } from './execution.ts';
 import { validateRendering } from './render-validation.ts';
 import { asInputFile } from './file-detection.ts';
@@ -14,7 +14,7 @@ app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) { res.status(403).json({ error: '不允许跨站请求' }); return; }
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'");
   next();
 });
 app.use(express.json({ limit: '128mb' }));
@@ -22,6 +22,13 @@ const renderer = await readFile(new URL('../public/renderer.mjs', import.meta.ur
 const rendererDigest = digest(renderer);
 const locks = new Set<string>();
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', registeredParsers: ['json','csv','gltf'], arbitraryFileInput: true, rendererDigest }));
+app.get('/api/chat', (_req,res)=>res.json({enabled:Boolean(process.env.OPENAI_API_KEY&&process.env.FILECRAFT_MODEL)}));
+app.post('/api/chat', async (req,res)=>{
+  const text=req.body?.text;
+  if(typeof text!=='string'||!text.trim()||text.length>4000){res.status(400).json({error:'请输入 1 至 4000 字符'});return;}
+  try{res.json({reply:await chat(text)});}
+  catch{res.status(503).json({error:'助手暂时不可用，仍可继续解析'});}
+});
 app.post('/api/tasks', async (req, res) => {
   let files: ReturnType<typeof asInputFile>[];let render:boolean;let description:string;let engine:string;
   if(req.is('multipart/form-data')){
@@ -76,6 +83,13 @@ app.get('/api/tasks/:id/render-code', async (req, res) => {
   const task = await loadTask(req.params.id);
   if (!['success','partial'].includes(task.rendering.status) || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染尚未通过浏览器实际绘制验证' }); return; }
   res.setHeader('Content-Disposition', 'attachment; filename="renderer.mjs"');res.type('application/javascript').send(renderer);
+});
+// 仅在首次预览模型时打包所需加载器，不对外开放依赖目录。
+let modelBundle: Promise<string> | undefined;
+app.get('/model.mjs', async (_req,res)=>{
+  modelBundle ??= import('esbuild').then(({build})=>build({entryPoints:['src/model.mjs'],bundle:true,format:'esm',minify:true,write:false})).then(result=>result.outputFiles[0].text);
+  try{res.type('application/javascript').send(await modelBundle);}
+  catch(error){modelBundle=undefined;throw error;}
 });
 app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });

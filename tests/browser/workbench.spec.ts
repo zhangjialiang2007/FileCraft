@@ -6,7 +6,14 @@ test('单文件网格、下载与重复加载基线',async({page},testInfo)=>{
  const baselines=[];
  for(let i=0;i<4;i++){
   const requestFinished=page.waitForResponse(r=>r.url().endsWith('/render-check')&&r.request().method()==='POST');
-  await page.getByRole('button',{name:'解析并查看结果'}).click();await requestFinished;await expect(page.locator('#scene-state')).toHaveText('已验证',{timeout:30000});await expect(page.locator('#process')).toBeEnabled();await expect(page.locator('.dataset')).toHaveCount(1);
+  if(i){
+   await page.locator('#back').click();await page.locator('#back').click();
+   await page.locator('#description').fill(`第 ${i} 次更新`);page.once('dialog',dialog=>dialog.accept());
+  }
+  await page.getByRole('button',{name:'解析文件'}).click();
+  await expect(page.locator('#data-content')).toBeVisible();await expect(page.locator('#preview')).toBeHidden();
+  await page.getByRole('button',{name:'渲染结果'}).click();await requestFinished;
+  await expect(page.locator('#render-download')).toBeVisible();await expect(page.locator('#results')).toBeHidden();
   const metrics=await page.evaluate(()=> (window as any).filecraftMetrics);expect(metrics.visiblePixels).toBeGreaterThan(10);expect(metrics.vertices).toBe(3);expect(metrics.buffers).toBe(1);baselines.push(metrics);
  }
  await expect(page.locator('#layout, #files[multiple]')).toHaveCount(0);await page.getByRole('button',{name:'适应窗口'}).click();
@@ -32,15 +39,30 @@ test('拒绝拖入或提交两个文件',async({page})=>{
  expect((await page.request.post('/api/tasks',{data:{files:[file,file],render:false}})).status()).toBe(400);
 });
 
-test('仅解析与普通表格展示',async({page})=>{
- await page.goto('/');await page.locator('#files').setInputFiles({name:'table.json',mimeType:'application/json',buffer:Buffer.from('{"rows":[1,2]}')});await page.locator('#render').uncheck();await page.locator('#process').click();await expect(page.locator('#task-state')).toHaveText('已验证',{timeout:30000});await expect(page.locator('#scene-state')).toHaveText('未请求');
- await page.locator('#files').setInputFiles({name:'table.csv',mimeType:'text/csv',buffer:Buffer.from('east,north,height\n1,2,3\n2,3,4')});await page.locator('#render').check();await page.locator('#process').click();
- await expect(page.locator('#scene-state')).toHaveText('无空间数据',{timeout:30000});
- await expect(page.locator('#question')).toBeHidden();await expect(page.locator('#data-content')).toContainText('height');
+test('首屏、补充信息继续解析、取消覆盖与导航',async({page})=>{
+ await page.goto('/');await expect(page.locator('button:visible')).toHaveCount(1);
+ const files=page.locator('#files'),action=page.locator('#process');
+ await files.setInputFiles({name:'table.txt',mimeType:'text/plain',buffer:Buffer.from('name~height\na~3\nb~4')});await action.click();
+ await expect(page.locator('#message')).toContainText('文件尚未完成解析');
+ await page.locator('#description').fill('分隔符为~');await page.locator('#description').press('Enter');
+ await expect(page.locator('#history')).toContainText('分隔符为~');await action.click();
+ await expect(page.locator('#data-content')).toContainText('height');await expect(action).toHaveText('渲染结果');
+ await page.locator('#back').click();page.once('dialog',d=>d.dismiss());
+ await files.setInputFiles({name:'new.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+ await expect(page.locator('#file-list')).toHaveText('table.txt');await page.locator('#forward').click();await action.click();
+ await expect(page.locator('#scene-state')).toContainText('没有可渲染');
+});
+
+test('OBJ 直接预览不提交解析任务',async({page})=>{
+ let tasks=0;page.on('request',r=>{if(r.url().endsWith('/api/tasks'))tasks++;});await page.goto('/');
+ await page.locator('#files').setInputFiles({name:'mesh.obj',mimeType:'text/plain',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});
+ await page.locator('#process').click();await expect(page.locator('#message')).toContainText('当前文件为模型文件');
+ await page.locator('#process').click();await expect(page.locator('#metrics')).toContainText('3 顶点');expect(tasks).toBe(0);
+ await page.locator('#back').click();await page.locator('#forward').click();await expect(page.locator('#scene')).toBeVisible();
 });
 
 test('任意二进制 MIME 上传保留字节并按 PNG 签名分析',async({page})=>{
- await page.goto('/');await page.locator('#files').setInputFiles({name:'wrong.csv',mimeType:'text/csv',buffer:Buffer.from([0x89,0x50,0x4e,0x47,13,10,26,10,0,255,32])});await page.locator('#render').uncheck();await page.locator('#process').click();await expect(page.locator('.dataset')).toHaveCount(1);await expect(page.locator('.dataset-info')).toContainText('png');await expect(page.locator('.dataset-info')).toContainText('冲突');await expect(page.locator('.dataset')).toContainText('已分析为 png');
+ await page.goto('/');await page.locator('#files').setInputFiles({name:'wrong.csv',mimeType:'text/csv',buffer:Buffer.from([0x89,0x50,0x4e,0x47,13,10,26,10,0,255,32])});await page.locator('#process').click();await expect(page.locator('.dataset')).toHaveCount(1);await expect(page.locator('.dataset-info')).toContainText('png');await expect(page.locator('.dataset-info')).toContainText('冲突');await expect(page.locator('.dataset')).toContainText('已分析为 png');
 });
 
 test('下载关闭与跨站请求拒绝',async({request})=>{
