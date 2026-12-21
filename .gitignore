@@ -1,0 +1,5 @@
+node_modules/
+.filecraft/
+test-results/
+playwright-report/
+.env
