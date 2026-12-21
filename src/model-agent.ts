@@ -97,7 +97,7 @@ export async function render(canvas,file,status,resolveLocal){
     ${meshopt?'loader.setMeshoptDecoder(MeshoptDecoder);':''}
     return ${parse};
   },'${format}',resolveLocal);
-  const root=${gltf?'asset.scene':'asset'};
+  const root=${format==='obj'?'asset':gltf?'asset.scene':'asset'};
   if(!root)throw Error('没有默认场景');
   const scene=new Scene();scene.add(root);
   ${layout.code}

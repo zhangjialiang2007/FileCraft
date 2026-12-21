@@ -1,4 +1,5 @@
 import { DoubleSide, LoadingManager, Mesh, MeshStandardMaterial, Texture, TextureLoader, Vector3 } from 'three';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
 // 几何加载器已经处理颜色空间，此处保留顶点色及 STL 透明度，不重复转换。
 export function geometryModel(geometry){
@@ -54,6 +55,33 @@ async function readFBX(manager,bytes,parse,prepare){
   }
 }
 
+async function readOBJ(manager,bytes,resolveLocal,objects){
+  const text=new TextDecoder().decode(bytes),references=[...text.matchAll(/^\s*mtllib\s+(.+)$/gim)].flatMap(match=>match[1].trim().split(/\s+/));
+  const loaded=new Promise((resolve,reject)=>{manager.onLoad=resolve;manager.onError=url=>reject(Error(`OBJ 材质资源加载失败：${url}`));});
+  loaded.catch(()=>{});
+  const loader=new MTLLoader(manager);loader.setMaterialOptions({side:DoubleSide});
+  for(const uri of references){
+    const materialFile=resolveLocal?.(uri);
+    if(!materialFile)throw Error(`OBJ 缺少 MTL 材质库 ${uri}，请一起选择 OBJ、MTL 和纹理文件`);
+    const source=await materialFile.text(),base=uri.replaceAll('\\\\','/').split('/').slice(0,-1).join('/');
+    const creator=loader.parse(source,base?`${base}/`:'');
+    creator.preload();
+    manager.setURLModifier(url=>{
+      const path=url.replaceAll('\\\\','/');
+      if(/^(data:|blob:)/i.test(path))return path;
+      const relative=path.startsWith(base?`${base}/`:'')?path.slice(base?base.length+1:0):path;
+      const texture=resolveLocal(relative);
+      if(!texture)return url;
+      const object=URL.createObjectURL(texture);objects.push(object);return object;
+    });
+    const objLoader=new (await import('three/addons/loaders/OBJLoader.js')).OBJLoader(manager);
+    objLoader.setMaterials(creator);
+    const root=objLoader.parse(text);
+    root.materialLibraries=references;return root;
+  }
+  return new (await import('three/addons/loaders/OBJLoader.js')).OBJLoader(manager).parse(text);
+}
+
 export async function readModel(file,parse,format,resolveLocal){
   const bytes=await file.arrayBuffer(),manager=new LoadingManager(),urls=new Map(),objects=[],resourceIds=[];
   const api=async(endpoint,body)=>{
@@ -82,6 +110,11 @@ export async function readModel(file,parse,format,resolveLocal){
       const url=URL.createObjectURL(blob);objects.push(url);return {url,id};
   }
   try{
+    if(format==='obj'){
+      const root=await readOBJ(manager,bytes,resolveLocal,objects);
+      if(manager.itemsTotal)await loaded;
+      Object.defineProperty(root,'resourceIds',{value:[]});return root;
+    }
     if(format==='fbx')return await readFBX(manager,bytes,parse,prepare);
     // glTF/GLB 必须在解析前准备缓冲区，不能按可选贴图降级。
     let json;

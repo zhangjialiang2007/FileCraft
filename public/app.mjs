@@ -232,7 +232,10 @@ async function renderModel(mode){
       candidate=await module.render(canvas,file,onStatus,resolveLocal);
       stage='首帧验证';
       const result=candidate.verify();
+      const colored=classification.format==='obj'||classification.format==='fbx';
+      const expectedColor=colored&&mode!=='wire';
       if(!result?.vertices||result.status==='failed'||result.visiblePixels===0)throw Error('未检测到可见图元');
+      if(expectedColor&&!result.redPixels&&!result.greenPixels&&!result.bluePixels)throw Error('模型包含材质颜色，但实际画面没有检测到对应颜色');
       // 候选画布保持隐藏，验证通过才交给展示页。
       renderer=candidate;
       if(candidate.resourceIds?.length){

@@ -81,10 +81,16 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
     draw();
     const gl=gpu.getContext(),pixels=new Uint8Array(canvas.width*canvas.height*4);
     gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-    let visiblePixels=0;
-    for(let i=0;i<pixels.length;i+=4)if(Math.abs(pixels[i]-9)>2||Math.abs(pixels[i+1]-14)>2||Math.abs(pixels[i+2]-22)>2)visiblePixels++;
+    let visiblePixels=0,redPixels=0,greenPixels=0,bluePixels=0;
+    for(let i=0;i<pixels.length;i+=4){
+      const [r,g,b]=pixels.subarray(i,i+3);
+      if(Math.abs(r-9)>2||Math.abs(g-14)>2||Math.abs(b-22)>2)visiblePixels++;
+      if(r>90&&r>g*1.35&&r>b*1.35)redPixels++;
+      if(g>90&&g>r*1.35&&g>b*1.35)greenPixels++;
+      if(b>90&&b>r*1.35&&b>g*1.35)bluePixels++;
+    }
     if(!visiblePixels||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw new Error('未检测到可见图元或 WebGL 上下文异常');
-    return {status:'success',mode,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,firstFrameMs:performance.now()-start,textureCount:maps.size,materialCount,vertexColorCount,missingUV};
+    return {status:'success',mode,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,redPixels,greenPixels,bluePixels,firstFrameMs:performance.now()-start,textureCount:maps.size,materialCount,vertexColorCount,missingUV};
   }
   const observer=new ResizeObserver(resize);
   const lost=()=>status?.({status:'failed',diagnostic:'WebGL 上下文丢失，等待恢复'});
