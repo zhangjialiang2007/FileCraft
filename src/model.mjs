@@ -1,13 +1,17 @@
 import { LoadingManager, Vector3 } from 'three';
 
-export async function loadModel(file,mode,parse){
+export async function readModel(file,parse){
   const bytes=await file.arrayBuffer(), manager=new LoadingManager();
   // 单文件预览禁止模型引用站点接口、外部网络或本机路径。
   manager.setURLModifier(url=>{
     if(/^(data:|blob:)/i.test(url))return url;
     throw new Error('模型引用了外部资源，请上传自包含文件');
   });
-  const root=await parse(manager,bytes);
+  return parse(manager,bytes);
+}
+
+export async function loadModel(file,mode,parse){
+  const root=await readModel(file,parse);
   if(!root)throw new Error('未找到模型默认场景');
   root.updateMatrixWorld(true);
   const geometries=[],v=new Vector3();

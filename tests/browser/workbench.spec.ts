@@ -63,6 +63,35 @@ test('首屏、补充信息继续解析、取消覆盖与导航',async({page})=>
  await expect(page.locator('#scene-state')).toContainText('没有可渲染');
 });
 
+test('GLB 原材质保留贴图，在线助手故障时对话仍能原位修复白模',async({page})=>{
+ await page.route('**/api/chat',route=>route.fulfill(route.request().method()==='GET'?{json:{enabled:true}}:{status:503,json:{error:'助手暂时不可用'}}));
+ await page.goto('/');
+ const image=await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=2;c.height=1;const ctx=c.getContext('2d')!;
+  ctx.fillStyle='red';ctx.fillRect(0,0,1,1);ctx.fillStyle='lime';ctx.fillRect(1,0,1,1);return c.toDataURL();
+ });
+ const data=Buffer.from(new Float32Array([-1,-1,0,1,-1,0,0,1,0,0,0,1,0,.5,1]).buffer);
+ const asset={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0,TEXCOORD_0:1},material:0}]}],buffers:[{byteLength:data.length}],bufferViews:[{buffer:0,byteLength:36},{buffer:0,byteOffset:36,byteLength:24}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[-1,-1,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:3,type:'VEC2'}],images:[{uri:image}],textures:[{source:0}],materials:[{pbrMetallicRoughness:{baseColorTexture:{index:0},metallicFactor:0}}]};
+ const json=JSON.stringify(asset),n=Math.ceil(json.length/4)*4;
+ const buffer=Buffer.concat([Buffer.from(new Uint32Array([0x46546c67,2,n+28+data.length,n,0x4e4f534a]).buffer),Buffer.from(json.padEnd(n)),Buffer.from(new Uint32Array([data.length,0x004e4942]).buffer),data]);
+ await page.locator('#files').setInputFiles({name:'test.glb',mimeType:'model/gltf-binary',buffer});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#history')).toContainText('1 张可用基础色贴图',{timeout:15000});
+ const colors=()=>page.evaluate(()=>{
+  const c=document.querySelector<HTMLCanvasElement>('#scene')!,gl=c.getContext('webgl2')!,p=new Uint8Array(c.width*c.height*4);
+  gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,p);let red=0,green=0;
+  for(let i=0;i<p.length;i+=4){if(p[i]>120&&p[i+1]<80)red++;if(p[i+1]>120&&p[i]<80)green++;}return Math.min(red,green);
+ });
+ const send=async(text:string)=>{await page.locator('#description').fill(text);await page.locator('#description').press('Enter');};
+ expect(await colors()).toBeGreaterThan(10);
+ await send('基础色');expect(await colors()).toBe(0);
+ await send('glb为什么是纯白的，没有纹理');await expect(page.locator('#history p').last()).toContainText('基础色模式不显示贴图');
+ await send('你来修改下，然后重新渲染');expect(await colors()).toBeGreaterThan(10);
+ await send('线框');await send('解决没有纹理的问题，重新渲染');expect(await colors()).toBeGreaterThan(10);
+ await send('恢复原材质');await expect(page.locator('#history p').last()).toContainText('正在使用原始材质');
+ console.log('GLB_METRICS',await page.evaluate(()=>(window as any).filecraftMetrics));
+});
+
 test('渲染模块语法错误只自动重试一次，用户可用对话切换线框',async({page})=>{
  const urls:string[]=[];
  await page.route('**/model/obj/*.mjs*',route=>{

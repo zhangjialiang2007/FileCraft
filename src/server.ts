@@ -28,7 +28,12 @@ app.get('/api/chat', (_req,res)=>res.json({enabled:Boolean(process.env.OPENAI_AP
 app.post('/api/chat', async (req,res)=>{
   const text=req.body?.text;
   if(typeof text!=='string'||!text.trim()||text.length>4000){res.status(400).json({error:'请输入 1 至 4000 字符'});return;}
-  try{res.json({reply:await chat(text)});}
+  try{
+    const preview=req.body?.preview===true;
+    const reply=await chat(text,preview);
+    const action=preview&&reply?.trim().match(/^ACTION:(diagnose|texture|standard|basic|wire|fit)$/)?.[1];
+    res.json(action?{action}:{reply});
+  }
   catch{res.status(503).json({error:'助手暂时不可用，仍可继续解析'});}
 });
 app.post('/api/tasks', async (req, res) => {
@@ -91,7 +96,6 @@ const loaders=new Map([['obj','OBJLoader'],['fbx','FBXLoader'],['gltf','GLTFLoad
 const bundles=new Map<string,Promise<string>>();
 async function generateModelRenderer(loader:string,mode:string){
   const parse=loader==='OBJLoader'?'loader.parse(new TextDecoder().decode(bytes))':
-    loader==='GLTFLoader'?'(await loader.parseAsync(bytes, "")).scene':
     loader==='FBXLoader'?'loader.parse(bytes, "")':'new Mesh(loader.parse(bytes))';
   const contents=`import {${loader}} from 'three/addons/loaders/${loader}.js';
     import {Mesh} from 'three';
@@ -104,8 +108,11 @@ async function generateModelRenderer(loader:string,mode:string){
       });
       return createRenderer(canvas,[data],status);
     }`;
+  // glTF 直接绘制原始场景，避免转换成点列时丢失 UV、纹理和材质。
+  const entry=loader==='GLTFLoader'?`import {renderGltf} from './src/gltf-view.mjs';
+    export const render=(canvas,file,status)=>renderGltf(canvas,file,status,'${mode}');`:contents;
   const {build}=await import('esbuild');
-  const output=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,write:false});
+  const output=await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,write:false});
   return output.outputFiles[0].text;
 }
 app.get('/model/:format/:mode.mjs',async(req,res)=>{

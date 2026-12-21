@@ -39,10 +39,10 @@ function assistantModel(){
  return new ChatOpenAI({model:process.env.FILECRAFT_MODEL,temperature:0,maxTokens:1200,timeout:10000,maxRetries:0,configuration:{baseURL:process.env.OPENAI_BASE_URL}});
 }
 // 对话只传用户主动发送的文字，不含文件、文件名或解析结果。
-export async function chat(description:string){
+export async function chat(description:string,preview=false){
  if(!process.env.OPENAI_API_KEY||!process.env.FILECRAFT_MODEL)return null;
  const reply=await assistantModel().invoke([
-  {role:'system',content:'你是文件解析助手。根据用户按时间顺序补充的信息，简短回答最后的问题或指出下一项需要确认的文件结构信息。你不能访问文件或运行代码，不要声称已解析。'},
+  {role:'system',content:preview?'你是模型预览操作助手。只根据最后一条明确意图选择一项操作，严格仅返回 ACTION:diagnose（检查纹理）、ACTION:texture（直接显示贴图修复白模）、ACTION:standard（还原材质）、ACTION:basic（基础色）、ACTION:wire（线框）、ACTION:fit（重置视角）。其他情况简短回答，不要假装看过文件或已经执行，不返回代码。':'你是文件解析助手。根据用户按时间顺序补充的信息，简短回答最后的问题或指出下一项需要确认的文件结构信息。你不能访问文件或运行代码，不要声称已解析。'},
   {role:'user',content:description}
  ]);
  return typeof reply.content==='string'?reply.content.slice(0,4000):null;

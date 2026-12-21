@@ -33,7 +33,10 @@ function clearResults(){
   renderer?.dispose();renderer=null;task=null;model=null;reached=0;page=0;
   $('datasets').replaceChildren();$('data-view').hidden=true;$('data-content').textContent='';
   $('render-download').hidden=true;$('metrics').textContent='';$('message').textContent='';
-  $('scene').width=$('scene').width;delete window.filecraftMetrics;
+  // 同一画布不能在 WebGL 1 与 WebGL 2 间切换，更换文件时重建画布。
+  const canvas=$('scene'),fresh=canvas.cloneNode(false);
+  fresh.onclick=canvas.onclick;fresh.style.visibility='';canvas.replaceWith(fresh);
+  pendingTexture=false;delete window.filecraftMetrics;
 }
 function selectFile(list){
   if(busy||step!==0)return;
@@ -52,15 +55,47 @@ $('mode').textContent='本地模式';
 fetch('/api/chat').then(r=>r.json()).then(({enabled})=>{
   online=enabled;if(online)$('mode').textContent='回车发送至模型，请勿输入敏感信息';
 }).catch(()=>{});
+const renderHelp='可输入“检查纹理”“修复白模”“恢复原材质”“基础色”“线框”或“重置视角”。';
+const labels={standard:'原始材质',texture:'直接贴图',basic:'基础色',wire:'线框'};
+let pendingTexture=false;
+function localAction(text){
+  const texture=/白模|纯白|纹理|贴图|材质|UV/i.test(text);
+  if(/不要|不必|先别|仅解释|为什么|原因|检查|诊断/.test(text))return texture?'diagnose':null;
+  if(/重置视角|居中|适配视图/.test(text))return 'fit';
+  if(/线框/.test(text))return 'wire';
+  if(/基础色|纯色/.test(text)&&!/基础色贴图/.test(text))return 'basic';
+  if(/原始?材质|原始配色|恢复默认/.test(text))return 'standard';
+  if(texture||/修改|重绘|重试|重新渲染|修复|解决一下/.test(text))return texture||pendingTexture?'texture':'standard';
+}
+function applyAction(action){
+  if(action==='fit'){renderer?.fit();return say(renderer?'视角已重置。':recovery);}
+  if(action==='diagnose'){
+    pendingTexture=true;
+    return say(renderer?.diagnose?.()||'当前预览没有可用的纹理诊断。');
+  }
+  if(!Object.hasOwn(labels,action))return say(renderHelp);
+  if(action==='texture'&&!renderer?.change)action='standard';
+  if(action==='texture'&&!window.filecraftMetrics?.textureCount)return say(renderer.diagnose());
+  pendingTexture=false;
+  return run(action);
+}
 function send(ask=false){
   const text=$('description').value.trim();if(!text)return;
-  description=[description,text].filter(Boolean).join('\n').slice(-4000);
+  const preview=Boolean(model&&step===2);
+  if(!preview)description=[description,text].filter(Boolean).join('\n').slice(-4000);
   say(text,'user');$('description').value='';
   if(!ask)return;
-  if(model&&step===2&&reached===1){
-    if(text==='线框'||text==='基础色')return run(text==='线框'?'wire':'basic');
-    if(!online)return say(recovery);
-    chatText=`${model} 渲染失败。${recovery}`;
+  if(preview){
+    const action=localAction(text);
+    if(action)return applyAction(action);
+    if(!online)return say(renderHelp);
+    // 只接收受支持的操作名，过期响应不得修改已切换的文件或视图。
+    const current=renderer,source=file,last=$('history').lastChild;
+    api('/api/chat',{text,preview:true}).then(data=>{
+      if(file!==source||renderer!==current||step!==2||last!==$('history').lastChild)return;
+      if(data.action)applyAction(data.action);else say(data.reply||renderHelp);
+    }).catch(()=>{if(last===$('history').lastChild&&step===2)say('在线助手暂不可用，仍可本地操作。'+renderHelp);});
+    return;
   }
   if(online){
     chatText=[chatText,text].filter(Boolean).join('\n').slice(-4000);
@@ -126,9 +161,17 @@ async function parse(){
 }
 const onStatus=s=>{if(s.status==='failed')notice(s.diagnostic);};
 async function renderModel(mode){
+  if(renderer?.change){
+    try{
+      const result=renderer.change(mode);
+      say(`已切换到${labels[mode]}并重新渲染，画面验证通过。${renderer.diagnose()}`);
+      return result;
+    }catch(error){say(`修改失败，已恢复原画面：${error.message}`);return window.filecraftMetrics;}
+  }
+  renderer?.dispose();renderer=null;
   const canvas=$('scene');canvas.style.visibility='hidden';
   for(let attempt=0;attempt<2;attempt++){
-    const label={standard:'原始配色',basic:'基础色',wire:'线框'}[mode];
+    const label=labels[mode];
     $('scene-state').textContent=`${attempt?'修正并重试':'生成并验证'} ${model.toUpperCase()} 渲染代码（${label}）…`;
     let candidate;
     try{
@@ -139,6 +182,7 @@ async function renderModel(mode){
       const result=candidate.verify();
       renderer=candidate;
       say(`结果展示员：${model.toUpperCase()} ${label}预览已通过 WebGL 画面验证。`);
+      if(renderer.diagnose)say(renderer.diagnose()+'\n'+renderHelp);
       return result;
     }catch(error){
       candidate?.dispose();
@@ -149,8 +193,9 @@ async function renderModel(mode){
     }
   }
 }
-async function render(mode='standard'){
-  if(reached===2)return go(2);
+async function render(mode){
+  if(reached===2&&!mode)return go(2);
+  mode??='standard';
   go(2);$('scene-state').textContent='正在加载场景…';
   let result;
   if(model)result=await renderModel(mode);
