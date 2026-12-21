@@ -53,6 +53,20 @@ test('首屏、补充信息继续解析、取消覆盖与导航',async({page})=>
  await expect(page.locator('#scene-state')).toContainText('没有可渲染');
 });
 
+test('渲染模块语法错误只自动重试一次，用户可用对话切换线框',async({page})=>{
+ const urls:string[]=[];
+ await page.route('**/model/obj/*.mjs*',route=>{
+  urls.push(route.request().url());
+  return urls.length<=2?route.fulfill({contentType:'application/javascript',body:'export const broken = ;'}):route.continue();
+ });
+ await page.goto('/');
+ await page.locator('#files').setInputFiles({name:'mesh.dat',mimeType:'application/octet-stream',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#scene-state')).toContainText('渲染失败');expect(urls).toHaveLength(2);
+ await page.locator('#description').fill('线框');await page.locator('#description').press('Enter');
+ await expect(page.locator('#metrics')).toContainText('6 顶点');expect(urls).toHaveLength(3);
+});
+
 test('OBJ 直接预览不提交解析任务',async({page})=>{
  let tasks=0;page.on('request',r=>{if(r.url().endsWith('/api/tasks'))tasks++;});await page.goto('/');
  await page.locator('#files').setInputFiles({name:'mesh.obj',mimeType:'text/plain',buffer:Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')});

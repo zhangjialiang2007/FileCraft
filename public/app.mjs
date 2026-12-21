@@ -39,7 +39,6 @@ function selectFile(list){
   if(busy||step!==0)return;
   const candidate=list[0],length=list.length;$('files').value='';
   if(length!==1)return notice('每次仅支持一个文件');
-  if(candidate.size>10*1024*1024)return notice('文件不能超过 10 MiB');
   if(reached&&!confirm('更换文件会覆盖后续解析和渲染结果，是否继续？'))return;
   if(file){description='';chatText='';$('description').value='';}
   clearResults();file=candidate;$('file-list').textContent=file.name;
@@ -58,6 +57,11 @@ function send(ask=false){
   description=[description,text].filter(Boolean).join('\n').slice(-4000);
   say(text,'user');$('description').value='';
   if(!ask)return;
+  if(model&&step===2&&reached===1){
+    if(text==='线框'||text==='基础色')return run(text==='线框'?'wire':'basic');
+    if(!online)return say(recovery);
+    chatText=`${model} 渲染失败。${recovery}`;
+  }
   if(online){
     chatText=[chatText,text].filter(Boolean).join('\n').slice(-4000);
     say('正在回复…');const reply=$('history').lastChild;
@@ -71,26 +75,18 @@ function send(ask=false){
 $('description').onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(true);}
 };
-async function modelFormat(){
-  const head=await file.slice(0,65536).text();
-  if(head.startsWith('glTF'))return 'glb';
-  if(head.startsWith('Kaydara FBX Binary')||/FBXHeaderExtension\s*:/.test(head))return 'fbx';
-  if(/^\s*\{/.test(head)){
-    if(/"asset"\s*:\s*\{[^}]*"version"\s*:\s*"2\.0"/.test(head))return 'gltf';
-    return file.name.toLowerCase().endsWith('.gltf')?'gltf':null;
-  }
-  if(/^v\s+[-+.\d]/m.test(head)&&/^[fl]\s+[-\d]/m.test(head))return 'obj';
-  return file.name.match(/\.(obj|fbx|gltf|glb|ply|stl)$/i)?.[1].toLowerCase();
-}
+import { classify } from './classify.mjs';
 async function parse(){
   if(!file)return notice('请先选择文件');
   if(reached&&step===0&&submitted===description)return go(1);
   if(step===0&&reached&&!confirm('重新解析会覆盖后续结果，是否继续？'))return;
   const waiting=task?.status==='waiting'?task:null;
   clearResults();submitted=description;go(1);$('message').textContent='正在识别文件…';
-  model=await modelFormat();
+  const classification=await classify(file);
+  model=classification.format;
   if(model){
-    $('datasets').textContent=file.name;$('message').textContent=modelMessage;say(modelMessage);return;
+    $('datasets').textContent=file.name;$('message').textContent=modelMessage;
+    say(`文件分类员：${classification.evidence}。${modelMessage}`);return;
   }
   $('message').textContent='正在解析文件…';
   if(waiting){
@@ -100,9 +96,6 @@ async function parse(){
     form.append('options',JSON.stringify({render:true,description}));task=await api('/api/tasks',form);
   }
   const [d]=task.datasets;
-  if(['glb','gltf'].includes(d.format)&&!d.detection?.issue){
-    model=d.format;$('datasets').textContent=file.name;$('message').textContent=modelMessage;say(modelMessage);return;
-  }
   const row=element('div','','dataset'),info=element('div','','dataset-info');
   info.append(element('strong',d.name));
   if(d.detection){
@@ -120,13 +113,42 @@ async function parse(){
   $('message').textContent=d.parsed.warnings.join('；');showData();
   say(`${file.name} 已完成解析。${d.parsed.geometries.length?'可以渲染结果。':'未发现可绘制的空间数据。'}`);
 }
-async function render(){
+const onStatus=s=>{if(s.status==='failed')notice(s.diagnostic);};
+async function renderModel(mode){
+  const canvas=$('scene');canvas.style.visibility='hidden';
+  for(let attempt=0;attempt<2;attempt++){
+    const label={standard:'原始配色',basic:'基础色',wire:'线框'}[mode];
+    $('scene-state').textContent=`${attempt?'修正并重试':'生成并验证'} ${model.toUpperCase()} 渲染代码（${label}）…`;
+    let candidate;
+    try{
+      // 浏览器会缓存导入失败的模块，用户重新发起时允许再次获取。
+      const path=`/model/${model}/${mode}.mjs`;
+      const module=await import(mode==='standard'?path:`${path}?request=${Date.now()}`);
+      candidate=await module.render(canvas,file,onStatus);
+      const result=candidate.verify();
+      renderer=candidate;
+      say(`结果展示员：${model.toUpperCase()} ${label}预览已通过 WebGL 画面验证。`);
+      return result;
+    }catch(error){
+      candidate?.dispose();
+      if(attempt)throw new Error(`渲染失败，已重试一次：${error.message}`);
+      // 依据实际绘制诊断选择替代方案，避免反复执行同一段代码。
+      mode=mode!=='wire'&&/图元|三角形/.test(error.message)?'wire':mode==='basic'?'wire':'basic';
+      say(`模型文件渲染员：${error.message}。改用${mode==='wire'?'线框':'基础色'}重试。`);
+    }
+  }
+}
+async function render(mode='standard'){
   if(reached===2)return go(2);
   go(2);$('scene-state').textContent='正在加载场景…';
-  const datasets=model?[await (await import('/model.mjs')).loadModel(file,model)]:task.datasets;
-  if(!datasets[0].parsed.geometries.length){$('scene-state').textContent='当前文件没有可渲染的空间数据';return;}
-  renderer=createRenderer($('scene'),datasets,s=>{if(s.status==='failed')notice(s.diagnostic);});
-  const result=renderer.verify();window.filecraftMetrics=result;
+  let result;
+  if(model)result=await renderModel(mode);
+  else{
+    if(!task.datasets[0].parsed.geometries.length){$('scene-state').textContent='当前文件没有可渲染的空间数据';return;}
+    renderer=createRenderer($('scene'),task.datasets,onStatus);
+    result=renderer.verify();
+  }
+  $('scene').style.visibility='visible';window.filecraftMetrics=result;
   $('scene-state').textContent='';$('metrics').textContent=`${result.vertices.toLocaleString()} 顶点 · 首帧 ${result.firstFrameMs.toFixed(1)} ms · 拖动旋转，滚轮缩放`;
   if(!model){
     const status=await api(`/api/tasks/${task.id}/render-check`,{...result,digest:task.rendering.digest});
@@ -135,17 +157,22 @@ async function render(){
     notice(status.diagnostic);
   }
 }
-$('process').onclick=async()=>{
+$('process').onclick=()=>run();
+const recovery='可发送“线框”或“基础色”重新渲染。若资源缺失，请返回更换为自包含模型。';
+async function run(mode){
   if(busy)return;
   busy=true;notice();update();
   try{
-    if(step===1&&ready())await render();else{send();await parse();}
+    if(mode||step===1&&ready())await render(mode);else{send();await parse();}
   }catch(error){
     if(step===1)$('message').textContent=incomplete;
-    if(step===2){$('scene-state').textContent='渲染未完成';renderer?.dispose();renderer=null;reached=1;}
-    notice(error.message);say(error.message);
+    if(step===2){
+      $('scene-state').textContent=model?'渲染失败。'+recovery:'渲染未完成';
+      renderer?.dispose();renderer=null;reached=1;
+    }
+    notice(error.message);say(error.message+(model?'\n'+recovery:''));
   }finally{busy=false;update();}
-};
+}
 function showData(){
   const data=task.datasets[0].parsed.data;
   const rows=Array.isArray(data)?data:data&&typeof data==='object'?Object.entries(data).map(([key,value])=>({key,value})):[data];

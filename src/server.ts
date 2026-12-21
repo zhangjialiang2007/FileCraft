@@ -33,9 +33,9 @@ app.post('/api/tasks', async (req, res) => {
   let files: ReturnType<typeof asInputFile>[];let render:boolean;let description:string;let engine:string;
   if(req.is('multipart/form-data')){
     try {
-      const parser=Busboy({headers:req.headers,defParamCharset:'utf8',limits:{fileSize:10*1024*1024+1,files:1,fields:1,fieldSize:24576}});
+      const parser=Busboy({headers:req.headers,defParamCharset:'utf8',limits:{files:1,fields:1,fieldSize:24576}});
       const pending:Promise<void>[]=[];const uploaded:ReturnType<typeof asInputFile>[]=[];let options:any={};let uploadError:string|undefined;
-      parser.on('file',(field,stream,info)=>{if(field!=='files'){stream.resume();return;}const chunks:Buffer[]=[];let size=0;stream.on('data',chunk=>{size+=chunk.length;chunks.push(chunk);});stream.on('limit',()=>{uploadError='单个文件不能超过 10 MiB';});pending.push(new Promise(resolve=>stream.on('end',()=>{if(!stream.truncated)uploaded.push(asInputFile(info.filename,info.mimeType,Buffer.concat(chunks,size)));resolve();})));});
+      parser.on('file',(field,stream,info)=>{if(field!=='files'){stream.resume();return;}const chunks:Buffer[]=[];let size=0;stream.on('data',chunk=>{size+=chunk.length;chunks.push(chunk);});pending.push(new Promise(resolve=>stream.on('end',()=>{if(!stream.truncated)uploaded.push(asInputFile(info.filename,info.mimeType,Buffer.concat(chunks,size)));resolve();})));});
       parser.on('field',(field,value)=>{if(field==='options'){try{options=JSON.parse(value);}catch{uploadError='任务选项无效';}}});
       parser.on('filesLimit',()=>{uploadError='每次仅支持一个文件';});parser.on('error',(error:Error)=>{uploadError=error.message;});
       req.pipe(parser);await new Promise<void>(resolve=>parser.on('close',resolve));await Promise.all(pending);
@@ -47,7 +47,7 @@ app.post('/api/tasks', async (req, res) => {
     const [f]=legacy;
     files=[typeof f.bytes==='string'?{name:f.name,mimeType:f.mimeType||'application/octet-stream',size:Buffer.from(f.bytes,'base64').length,bytes:f.bytes}:asInputFile(f.name||'unnamed',f.mimeType||'text/plain',Buffer.from(f.text??''))];
   }
-  if(files.length!==1||files.some(f=>typeof f.name!=='string'||!f.name||f.name.length>200||(f.size??0)>10*1024*1024)||typeof render!=='boolean'||typeof description!=='string'||description.length>4000||typeof engine!=='string'){res.status(400).json({error:'请提交一个不超过 10 MiB 的文件，描述不超过 4000 字符'});return;}
+  if(files.length!==1||files.some(f=>typeof f.name!=='string'||!f.name||f.name.length>200)||typeof render!=='boolean'||typeof description!=='string'||description.length>4000||typeof engine!=='string'){res.status(400).json({error:'请提交一个文件，描述不超过 4000 字符'});return;}
   const task = await processTask(newTask(files, render, description, engine));
   if (task.rendering.status === 'pending') { task.rendering.digest = rendererDigest; await saveTask(task); }
   res.json(task);
@@ -84,12 +84,34 @@ app.get('/api/tasks/:id/render-code', async (req, res) => {
   if (!['success','partial'].includes(task.rendering.status) || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染尚未通过浏览器实际绘制验证' }); return; }
   res.setHeader('Content-Disposition', 'attachment; filename="renderer.mjs"');res.type('application/javascript').send(renderer);
 });
-// 仅在首次预览模型时打包所需加载器，不对外开放依赖目录。
-let modelBundle: Promise<string> | undefined;
-app.get('/model.mjs', async (_req,res)=>{
-  modelBundle ??= import('esbuild').then(({build})=>build({entryPoints:['src/model.mjs'],bundle:true,format:'esm',minify:true,write:false})).then(result=>result.outputFiles[0].text);
-  try{res.type('application/javascript').send(await modelBundle);}
-  catch(error){modelBundle=undefined;throw error;}
+// 只从本地已锁定版本的 Three.js 官方加载器生成模块，不拼接文件内容或对话文本。
+const loaders=new Map([['obj','OBJLoader'],['fbx','FBXLoader'],['gltf','GLTFLoader'],['glb','GLTFLoader'],['stl','STLLoader'],['ply','PLYLoader']]);
+const bundles=new Map<string,Promise<string>>();
+async function generateModelRenderer(loader:string,mode:string){
+  const parse=loader==='OBJLoader'?'loader.parse(new TextDecoder().decode(bytes))':
+    loader==='GLTFLoader'?'(await loader.parseAsync(bytes, "")).scene':
+    loader==='FBXLoader'?'loader.parse(bytes, "")':'new Mesh(loader.parse(bytes))';
+  const contents=`import {${loader}} from 'three/addons/loaders/${loader}.js';
+    import {Mesh} from 'three';
+    import {loadModel} from './src/model.mjs';
+    import {createRenderer} from './public/renderer.mjs';
+    export async function render(canvas,file,status){
+      const data=await loadModel(file,'${mode}',async (manager,bytes)=>{
+        const loader=new ${loader}(manager);
+        return ${parse};
+      });
+      return createRenderer(canvas,[data],status);
+    }`;
+  const {build}=await import('esbuild');
+  const output=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,write:false});
+  return output.outputFiles[0].text;
+}
+app.get('/model/:format/:mode.mjs',async(req,res)=>{
+  const loader=loaders.get(req.params.format),mode=req.params.mode;
+  if(!loader||!['standard','basic','wire'].includes(mode)){res.sendStatus(404);return;}
+  const key=`${loader}:${mode}`;
+  if(!bundles.has(key))bundles.set(key,generateModelRenderer(loader,mode).catch(error=>{bundles.delete(key);throw error;}));
+  res.type('application/javascript').send(await bundles.get(key));
 });
 app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });
