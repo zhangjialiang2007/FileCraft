@@ -21,7 +21,7 @@ app.use(express.json({ limit: '128mb' }));
 const renderer = await readFile(new URL('../public/renderer.mjs', import.meta.url), 'utf8');
 const rendererDigest = digest(renderer);
 const locks = new Set<string>();
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', registeredParsers: ['json','csv','xyz','gltf'], arbitraryFileInput: true, rendererDigest }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', registeredParsers: ['json','csv','gltf'], arbitraryFileInput: true, rendererDigest }));
 app.post('/api/tasks', async (req, res) => {
   let files: ReturnType<typeof asInputFile>[];let render:boolean;let description:string;let engine:string;
   if(req.is('multipart/form-data')){

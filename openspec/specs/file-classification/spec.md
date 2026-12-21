@@ -25,7 +25,7 @@
 - **THEN** 系统 SHALL 将其判定为 `common-render`，并提供不低于设定阈值的置信度
 
 #### Scenario: 行业特定格式
-- **WHEN** 输入文件的后缀或内容特征命中已注册的行业格式规则（如 `.ifc`、`.las`、`.shp`）
+- **WHEN** 输入文件的后缀或内容特征命中已注册的行业格式规则（如 `.ifc`、`.shp`）
 - **THEN** 系统 SHALL 将其判定为 `industry-specific`，并给出所命中的行业名称
 
 #### Scenario: 无法判定

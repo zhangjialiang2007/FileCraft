@@ -1,7 +1,7 @@
 export type Status = 'pending' | 'waiting' | 'success' | 'partial' | 'failed' | 'not_requested' | 'unavailable';
 export interface InputFile { name: string; mimeType?: string; size?: number; bytes?: string; text?: string }
 export interface Detection { delimiter?: string; binary?: boolean; issue?: string; format: string; category: 'common-render' | 'industry-specific' | 'unknown'; confidence: number; evidence: string[]; preview: string; encrypted?: boolean }
-export interface Geometry { mode: 'points' | 'lines' | 'triangles'; positions: number[][]; color?: number[] }
+export interface Geometry { mode: 'lines' | 'triangles'; positions: number[][]; color?: number[] }
 export interface Parsed { version: 1; data: unknown; geometries: Geometry[]; coordinates: { crs: string; unit: string }; warnings: string[] }
 export interface Dataset { id: string; name: string; format: string; status: Status; detection?: Detection; diagnostic?: string; parsed?: Parsed; code?: string; digest?: string; tests?: string[] }
 export interface Task { id: string; createdAt: string; render: boolean; engine: string; description: string; status: Status; clarificationUsed: boolean; question?: { id: string; text: string }; answer?: string; files: InputFile[]; datasets: Dataset[]; rendering: { status: Status; digest?: string; diagnostic?: string }; }
@@ -14,7 +14,7 @@ export function validateParsed(value: unknown): asserts value is Parsed {
   if (!p || p.version !== 1 || !Array.isArray(p.geometries) || !Array.isArray(p.warnings) || !p.coordinates) throw new Error('解析输出不满足 v1 契约');
   let count = 0;
   for (const g of p.geometries) {
-    if (!['points', 'lines', 'triangles'].includes(g.mode) || !Array.isArray(g.positions)) throw new Error('场景图元契约错误');
+    if (!['lines', 'triangles'].includes(g.mode) || !Array.isArray(g.positions)) throw new Error('场景图元契约错误');
     for (const v of g.positions) if (!Array.isArray(v) || v.length !== 3 || !v.every(Number.isFinite)) throw new Error('存在非有限或非三维坐标');
     count += g.positions.length;
   }

@@ -5,8 +5,8 @@ import { validateParsed, type Parsed } from './contracts.ts';
 
 const template = await readFile(new URL('./parser-template.mjs', import.meta.url), 'utf8');
 export const digest = (source: string) => createHash('sha256').update(source).digest('hex');
-export function generateParser(format: string, mapping?: string[], delimiter=',') {
-  const options = JSON.stringify({ format, mapping, delimiter });
+export function generateParser(format: string, delimiter=',') {
+  const options = JSON.stringify({ format, delimiter });
   return `${template}\nexport const options = ${options};\nexport const parseFile = text => parse(text, options);\n`;
 }
 export function runCode(code: string, text: string, timeout = 3000): Promise<unknown> {
@@ -28,30 +28,27 @@ export function runCode(code: string, text: string, timeout = 3000): Promise<unk
   });
 }
 const samples: Record<string, string> = {
-  json: '{"points":[[10000000,0,0],[10000000.001,1,0]]}',
-  csv: 'x,y,z,label\n0,1,2,"a,b"\n3,4,5,c',
-  xyz: '0 1 2\n3 4 5',
+  json: '{"lines":[[[0,1,2],[3,4,5]]]}',
   gltf: '{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"nodes":[]}'
 };
-export async function verifyParser(format: string, mapping?: string[], candidate?: string, delimiter=',') {
-  let code = candidate ?? generateParser(format, mapping, delimiter);
-  // 样本使用相同字段映射和分隔符。
-  const sample = format === 'csv' ? `${(mapping??['x','y','z']).join(delimiter)}\n${[0,1,2].join(delimiter)}\n${[3,4,5].join(delimiter)}` : samples[format];
+export async function verifyParser(format: string, candidate?: string, delimiter=',') {
+  let code = candidate ?? generateParser(format, delimiter);
+  const sample = format === 'csv' ? `name${delimiter}value\nitem${delimiter}42` : samples[format];
   if (sample === undefined) throw new Error('没有匹配的代码生成能力');
   const repairs: string[] = [];
   for (let attempt = 0; attempt <= 1; attempt++) {
     try {
       const result = await runCode(code, sample);
       validateParsed(result);
-      // 契约正确不等于语义正确，校验样本的轴顺序、精度与顶点数量。
-      const expected=format==='json'?[[10000000,0,0],[10000000.001,1,0]]:format==='gltf'?[]:[[0,1,2],[3,4,5]];
+      if(format==='csv'&&JSON.stringify(result.data)!==JSON.stringify([{name:'item',value:'42'}]))throw new Error('表格样本内容不匹配');
+      const expected=format==='json'?[[0,1,2],[3,4,5]]:[];
       if(JSON.stringify(result.geometries.flatMap(g=>g.positions))!==JSON.stringify(expected))throw new Error('样本坐标或轴顺序不匹配');
       return { code, digest: digest(code), tests: ['格式样本通过', '公开入口 v1 契约通过', '受限子进程通过', ...repairs] };
     } catch (error) {
       if (attempt === 1) throw new Error(`自测及一次修复仍失败：${error instanceof Error ? error.message : '未知错误'}`);
       // 仅允许从受信生成器重新生成，不执行模型返回的任意修复代码。
       repairs.push('候选自测失败，已从受信模板重新生成并复测');
-      code = generateParser(format, mapping, delimiter);
+      code = generateParser(format, delimiter);
     }
   }
   throw new Error('自测预算耗尽');

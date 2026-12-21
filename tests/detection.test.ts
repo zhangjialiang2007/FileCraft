@@ -12,7 +12,8 @@ test('原始字节持久化往返并保留损坏诊断',async()=>{
 test('表格分隔符传递到实际解析入口',async()=>{
  for(const delimiter of [';','\t','|']){
   const task=await processTask(newTask([asInputFile('measurements.data','application/octet-stream',Buffer.from(`x${delimiter}y${delimiter}z\n1${delimiter}2${delimiter}3`))],true));
-  assert.deepEqual(task.datasets[0].parsed?.geometries[0].positions,[[1,2,3]]);
+  assert.deepEqual(task.datasets[0].parsed?.data,[{x:'1',y:'2',z:'3'}]);
+  assert.equal(task.rendering.status,'unavailable');
  }
 });
 test('模型输入不含文件名、文本值或二进制，输出必须通过本地验证',()=>{
@@ -65,10 +66,9 @@ test('二进制原始字节无损往返且按签名识别错误扩展 PNG',()=>{
 test('无扩展名未知二进制可提交并保留分类证据',()=>{
  const input=asInputFile('opaque', 'application/octet-stream',Buffer.from([0,255,42,0,17]));const task=newTask([input],false);assert.equal(task.datasets[0].format,'unknown');assert.equal(task.datasets[0].detection?.confidence,.2);assert.equal(Buffer.from(task.files[0].bytes!,'base64').length,5);
 });
-test('常见 ZIP、LAS、JSON 与 glTF 格式按内容识别',()=>{
+test('常见 ZIP、JSON 与 glTF 格式按内容识别',()=>{
  const zip=inspectFile(asInputFile('data.bin','application/octet-stream',Buffer.from([0x50,0x4b,3,4,20,0,1,0])));assert.equal(zip.format,'zip');
- const las=inspectFile(asInputFile('survey.dat','application/octet-stream',Buffer.from('LASF'+ '\0'.repeat(32))));assert.equal(las.format,'las');assert.equal(las.category,'industry-specific');
- const json=inspectFile(asInputFile('surface.xyz','application/octet-stream',Buffer.from('{"points":[[1,2,3]]}')));assert.equal(json.format,'json');
+ const json=inspectFile(asInputFile('surface.bin','application/octet-stream',Buffer.from('{"lines":[]}')));assert.equal(json.format,'json');
  const gltf=inspectFile(asInputFile('asset.data','application/octet-stream',Buffer.from('{"asset":{"version":"2.0"}}')));assert.equal(gltf.format,'gltf');
 });
 test('空文本、Unicode 与对照模型数据保持有界',()=>{

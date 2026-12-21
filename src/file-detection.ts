@@ -14,7 +14,7 @@ export function matchesTable(text:string,sep:string){
   const lines=text.split(/\r?\n/,9).filter(Boolean), fields=lines[0]?.split(sep)??[];
   return lines.length>=2&&fields.length>=2&&fields.length<=256&&fields.every(h=>h.trim())&&fields.some(h=>/\p{L}/u.test(h))&&lines.slice(1,8).every(l=>l.split(sep).length===fields.length);
 }
-const signatures: [string,string][]=[['676c5446','glb'],['504b0304','zip'],['504b0506','zip'],['89504e470d0a1a0a','png'],['4c415346','las'],['7f454c46','elf'],['255044462d','pdf'],['ffd8ff','jpg']];
+const signatures: [string,string][]=[['676c5446','glb'],['504b0304','zip'],['504b0506','zip'],['89504e470d0a1a0a','png'],['7f454c46','elf'],['255044462d','pdf'],['ffd8ff','jpg']];
 export function inspectFile(file:InputFile):Detection{
   const head=sample(file),ext=file.name.match(/\.([^.\\/]+)$/)?.[1].toLowerCase(),mime=file.mimeType?.toLowerCase();
   const prefix=head.subarray(0,8).toString('hex'),size=file.size??Buffer.byteLength(file.text??'');
@@ -50,7 +50,6 @@ export function inspectFile(file:InputFile):Detection{
       else if(/"asset"\s*:\s*\{[^}]*"version"\s*:\s*"2\.0"/.test(value))format='gltf';
     }else if(/^ISO-10303-21;/.test(value))format=value.includes('FILE_SCHEMA')&&value.includes('IFC')?'ifc':'step';
     else if(/^ply\r?\n/.test(value))format='ply';
-    else if(lines.length&&lines.slice(0,8).every(l=>{const cells=l.trim().split(/\s+/);return cells.length===3&&cells.every(v=>Number.isFinite(Number(v)));}))format='xyz';
     else {
       delimiter=[',','\t',';','|'].find(s=>matchesTable(text,s));
       if(!delimiter&&(ext==='csv'||mime==='text/csv')&&lines[0]?.includes(','))delimiter=',';
@@ -61,7 +60,7 @@ export function inspectFile(file:InputFile):Detection{
   if(ext&&format!=='unknown'&&ext!==format&&!(ext==='tsv'&&delimiter==='\t'))evidence.push('扩展名与内容特征冲突，以内容为主');
   if(mime&&!['application/octet-stream','text/plain'].includes(mime)&&format!=='unknown'&&!mime.includes(format))evidence.push('MIME 与识别类型可能不一致');
   const preview=binary?`十六进制预览: ${head.subarray(0,64).toString('hex').match(/../g)?.join(' ')||'(空文件)'}`:text.slice(0,4096);
-  const category=['las','ifc','step'].includes(format)?'industry-specific':['xyz','gltf','glb','ply','png','jpg'].includes(format)?'common-render':'unknown';
+  const category=['ifc','step'].includes(format)?'industry-specific':['gltf','glb','ply','png','jpg'].includes(format)?'common-render':'unknown';
   return {format,category,confidence:format==='unknown'?.2:binary?.96:.8,evidence,preview,encrypted,binary,issue,delimiter};
 }
 export async function refine(file:InputFile,d:Detection){

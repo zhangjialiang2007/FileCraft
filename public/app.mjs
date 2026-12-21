@@ -17,8 +17,9 @@ function selectFile(list){
 $('files').onchange=e=>selectFile(e.target.files);
 $('dropzone').ondragover=e=>e.preventDefault();$('dropzone').ondrop=e=>{e.preventDefault();selectFile(e.dataTransfer.files);};
 $('sample').onclick=()=>{
- const text=Array.from({length:900},(_,i)=>{const x=i%30,y=Math.floor(i/30);return `${10000000+x*.025} ${20000000+y*.025} ${Math.sin(x/4)*Math.cos(y/4)*.16}`;}).join('\n');
- selectFile([new File([text],'terrain.xyz',{type:'text/plain'})]);
+ const positions=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[0,1.5,0],[0,-1.5,0]];
+ const meshes=[[0,1,4,2,3,4,1,2,5,3,0,5],[1,2,4,3,0,4,0,1,5,2,3,5]].map((indices,i)=>({positions,indices,color:i?[.25,.55,1]:[.32,.9,.85]}));
+ selectFile([new File([JSON.stringify({meshes})],'octahedron.json',{type:'application/json'})]);
 };
 async function busy(button,action){button.disabled=true;try{notice();await action();}catch(e){notice(e.message);}finally{button.disabled=false;}}
 $('process').onclick=()=>busy($('process'),async()=>{
@@ -29,7 +30,7 @@ $('process').onclick=()=>busy($('process'),async()=>{
 $('submit-answer').onclick=()=>busy($('submit-answer'),async()=>{task=await api(`/api/tasks/${task.id}/answer`,{questionId:task.question.id,answer:$('answer').value});await display();});
 function element(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
 async function display(){
- renderer?.dispose();renderer=null;$('scene').width=$('scene').width;$('metrics').textContent='WebGL · 局部坐标精度保护';
+ renderer?.dispose();renderer=null;$('scene').width=$('scene').width;$('metrics').textContent='WebGL';
  $('render-download').hidden=true;$('empty-scene').hidden=false;$('scene-state').textContent=labels[task.rendering.status];$('task-state').textContent=labels[task.status];$('question').hidden=task.status!=='waiting';$('question-text').textContent=task.question?.text||'';
  const container=$('datasets');container.replaceChildren();$('data-view').hidden=true;
  const [d]=task.datasets;

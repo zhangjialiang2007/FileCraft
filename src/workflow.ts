@@ -28,7 +28,7 @@ export function applyPlans(datasets:Dataset[],value:unknown){
 }
 async function analyze(task:Task){
  for(const [i,d] of task.datasets.entries()){await refine(task.files[i],d.detection!);d.format=d.detection!.format;}
- const candidates=task.datasets.filter(d=>!['json','csv','xyz','gltf'].includes(d.format)&&!d.detection?.issue);
+ const candidates=task.datasets.filter(d=>!['json','csv','gltf'].includes(d.format)&&!d.detection?.issue);
  if(!candidates.length)return;
  if(!process.env.OPENAI_API_KEY||!process.env.FILECRAFT_MODEL){for(const d of candidates)d.detection!.evidence.push('仅本地分析，未配置模型');return;}
  try{
@@ -43,26 +43,8 @@ const directory = path.resolve(process.env.FILECRAFT_DATA || '.filecraft');
 export async function saveTask(task: Task) { await mkdir(directory,{recursive:true});const filename=path.join(directory,`${task.id}.json`),temp=`${filename}.${randomUUID()}.tmp`;await writeFile(temp,JSON.stringify(task));await rename(temp,filename); }
 export async function loadTask(id: string): Promise<Task> {if(!/^[a-f0-9-]{36}$/.test(id))throw new Error('任务标识无效');return JSON.parse(await readFile(path.join(directory,`${id}.json`),'utf8'));}
 export function detect(file:InputFile){return inspectFile(file);}
-function mappingFrom(description:string):string[]|undefined {const match=description.match(/(?:坐标|coordinates)\s*[=:：]\s*([\w]+)\s*,\s*([\w]+)\s*,\s*([\w]+)/i);return match?.slice(1,4);}
-function fieldsFor(task:Task,d:Dataset){
- const headers=d.detection!.preview.split(/\r?\n/,1)[0].split(d.detection!.delimiter??',').map(h=>h.trim().replace(/^"|"$/g,''));
- const explicit=mappingFrom(task.answer||'')??mappingFrom(task.description);
- const requested=explicit??['x','y','z'];
- const fields=requested.map(key=>headers.includes(key)?key:headers.filter(h=>h.toLowerCase()===key.toLowerCase()).length===1?headers.find(h=>h.toLowerCase()===key.toLowerCase())!:key);
- return new Set(fields).size===3&&fields.every(h=>headers.includes(h))?fields:undefined;
-}
-function unresolved(task:Task){
- if(!task.render||/(仅表格|非空间|table only)/i.test(task.answer||task.description))return [];
- return task.datasets.filter(d=>d.format==='csv'&&!fieldsFor(task,d)).map(d=>d.name);
-}
 async function prepare(task:Task):Promise<Task>{
  if(!task.clarificationUsed)await analyze(task);
- const ambiguous=unresolved(task);
- if(ambiguous.length){
-  if(task.clarificationUsed)return {...task,status:'failed',rendering:{status:'failed',diagnostic:'一次澄清后仍未确认坐标映射，任务已终止'},datasets:task.datasets.map(d=>({...d,status:'failed',diagnostic:'必要语义仍不明确'}))};
-  let text=`文件 ${ambiguous.join('、')} 的坐标含义不明确。请回复“坐标=a,b,c”指定 X/Y/Z 字段，或回复“仅表格”。本次任务只能澄清一次。`;
-  const updated:Task={...task,status:'waiting',rendering:{status:'waiting'},clarificationUsed:true,question:{id:randomUUID(),text}};await saveTask(updated);return updated;
- }
  return task;
 }
 async function execute(task:Task):Promise<Task>{
@@ -71,10 +53,10 @@ async function execute(task:Task):Promise<Task>{
   const file=task.files[i],dataset={...task.datasets[i]};
   try{
    if(dataset.detection?.issue)throw new Error(`已分析为 ${dataset.format}；${dataset.detection.issue}`);
-   if(!['json','csv','xyz','gltf'].includes(dataset.format))throw new Error(`${dataset.format==='unknown'?'尚未确定文件类型':`已分析为 ${dataset.format}`}；当前无匹配的安全解析器，请提供格式规范或导出结构化数据`);
+   if(!['json','csv','gltf'].includes(dataset.format))throw new Error(`${dataset.format==='unknown'?'尚未确定文件类型':`已分析为 ${dataset.format}`}；当前无匹配的安全解析器，请提供格式规范或导出结构化数据`);
    const text=textFrom(file);
    if(dataset.format==='json'||dataset.format==='gltf'){ try{JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw new Error(`${dataset.format.toUpperCase()} 结构损坏或并非文本格式`);}}
-   const verified=await verifyParser(dataset.format,dataset.format==='csv'&&!/(仅表格|非空间|table only)/i.test(task.answer||task.description)?fieldsFor(task,dataset):undefined,undefined,dataset.detection?.delimiter);
+   const verified=await verifyParser(dataset.format,undefined,dataset.detection?.delimiter);
    const parsed=await executeParser(verified.code,text);Object.assign(dataset,verified,{parsed,status:parsed.warnings.length?'partial':'success'});
   }catch(error){dataset.status='failed';dataset.diagnostic=error instanceof Error?error.message:'解析失败';}
   datasets.push(dataset);

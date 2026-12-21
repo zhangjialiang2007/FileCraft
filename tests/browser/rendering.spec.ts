@@ -5,7 +5,7 @@ test('5 万顶点、相机运动、资源清理及上下文恢复',async({page})
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);
   const canvas=document.getElementById('scene') as HTMLCanvasElement;
-  const dataset={id:'stress',parsed:{coordinates:{crs:'local',unit:'m'},geometries:[{mode:'points',positions:Array.from({length:50000},(_,i)=>[10000000+(i%250)*.002,20000000+Math.floor(i/250)*.002,Math.sin(i*.01)*.03])}]}};
+  const dataset={id:'stress',parsed:{coordinates:{crs:'local',unit:'m'},geometries:[{mode:'lines',positions:Array.from({length:50000},(_,i)=>[(i%250)*.002,Math.floor(i/250)*.002,Math.sin(i*.01)*.03])}]}};
   const statuses:any[]=[];const renderer=createRenderer(canvas,[dataset],(s:any)=>statuses.push(s));const metrics=renderer.verify();
   const gl=canvas.getContext('webgl')!;const extension=gl.getExtension('WEBGL_lose_context');
   let restored=false;
@@ -38,7 +38,7 @@ test('黑色材质和源坐标拾取',async({page})=>{
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);
   const canvas=document.getElementById('scene') as HTMLCanvasElement;
-  const renderer=createRenderer(canvas,[{id:'a',parsed:{geometries:[{mode:'points',color:[0,0,0,1],positions:[[2000,0,0]]}]}}]);
+  const renderer=createRenderer(canvas,[{id:'a',parsed:{geometries:[{mode:'lines',color:[0,0,0,1],positions:[[1999,0,0],[2000,0,0],[2000,0,0],[2001,0,0]]}]}}]);
   const metrics=renderer.verify(),hit=renderer.pick(canvas.clientWidth/2,canvas.clientHeight/2);renderer.dispose();
   return {metrics,hit};
  });
@@ -49,7 +49,7 @@ test('拒绝联合绘制，单文件重绘一致',async({page})=>{
  await page.goto('/');
  const result=await page.evaluate(async()=>{
   const {createRenderer}=await import('/renderer.mjs' as string);const canvas=document.getElementById('scene') as HTMLCanvasElement;
-  const parsed={coordinates:{crs:'local',unit:'m'},geometries:[{mode:'points',positions:[[10000000,0,0],[10000000.001,.001,0],[10000000.002,0,0]]}]};
+  const parsed={coordinates:{crs:'local',unit:'m'},geometries:[{mode:'triangles',positions:[[0,0,0],[1,1,0],[2,0,0]]}]};
   let rejected=false;try{createRenderer(canvas,[{id:'a',parsed},{id:'b',parsed}]);}catch{rejected=true;}
   const renderer=createRenderer(canvas,[{id:'a',parsed}]);renderer.verify();
   const before=canvas.toDataURL();renderer.draw();const after=canvas.toDataURL();renderer.dispose();

@@ -13,11 +13,7 @@ export function parse(text, options = {}) {
     if (mode === 'lines' && clean.length % 2) throw new Error('独立线段顶点数量须为偶数');
     if (clean.length) geometries.push({ mode, positions: clean, ...(color ? { color } : {}) });
   };
-  if (options.format === 'xyz') {
-    data = text.trim().split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#')).map(line => line.trim().split(/[\s,]+/).map(Number));
-    if (data.some(row => row.length !== 3 || !row.every(Number.isFinite))) throw new Error('XYZ 每行必须包含三个有限坐标');
-    add('points', data);
-  } else if (options.format === 'csv') {
+  if (options.format === 'csv') {
     // 状态机兼容引号、双引号转义及字段内换行。
     const rows = []; let row = [], field = '', quoted = false;
     for (let i = 0; i < text.length; i++) {
@@ -34,13 +30,6 @@ export function parse(text, options = {}) {
     if (new Set(headers).size !== headers.length || headers.some(h => !h)) throw new Error('CSV 表头为空或重复');
     if (rows.some(r => r.length !== headers.length)) throw new Error('CSV 列数不一致');
     data = rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i]])));
-    const mapping = options.mapping || (['x', 'y', 'z'].every(h => headers.includes(h)) ? ['x', 'y', 'z'] : null);
-    if (mapping) {
-      if (!mapping.every(h => headers.includes(h))) throw new Error('坐标映射字段不存在');
-      const positions = data.map(r => mapping.map(h => r[h].trim() === '' ? NaN : Number(r[h])));
-      if (positions.some(p => !p.every(Number.isFinite))) throw new Error('映射字段包含无效坐标');
-      add('points', positions);
-    }
   } else {
     data = JSON.parse(text.replace(/^\uFEFF/, ''));
     if (options.format === 'gltf') {
@@ -85,10 +74,10 @@ export function parse(text, options = {}) {
           const indices = primitive.indices === undefined ? positions.map((_, i) => i) : accessor(primitive.indices).flat();
           if (indices.some(i => !Number.isInteger(i) || !positions[i])) throw new Error('glTF 索引越界');
           const mode = primitive.mode ?? 4;
-          if (![0, 1, 4].includes(mode)) { warnings.push('暂不支持该 glTF 图元模式'); continue; }
+          if (![1, 4].includes(mode)) { warnings.push('暂不支持该 glTF 图元模式'); continue; }
           const material = data.materials?.[primitive.material];
           if (material?.pbrMetallicRoughness?.baseColorTexture) warnings.push('首期使用基础颜色，未加载纹理');
-          add(mode === 0 ? 'points' : mode === 1 ? 'lines' : 'triangles', indices.map(i => positions[i]), material?.pbrMetallicRoughness?.baseColorFactor);
+          add(mode === 1 ? 'lines' : 'triangles', indices.map(i => positions[i]), material?.pbrMetallicRoughness?.baseColorFactor);
         }
         for (const child of n.children || []) visit(child, world, path);
       };
@@ -99,7 +88,6 @@ export function parse(text, options = {}) {
       if (data.animations?.length) warnings.push('首期显示静态场景，不播放动画');
     } else if (data && typeof data === 'object' && !Array.isArray(data)) {
       coordinates = { crs: typeof data.crs === 'string' ? data.crs : 'unknown', unit: typeof data.unit === 'string' ? data.unit : 'unknown' };
-      if (data.points) add('points', data.points);
       if (data.lines) for (const line of data.lines) { if (!Array.isArray(line)) throw new Error('线数据须为坐标数组'); const segments = []; for (let i = 1; i < line.length; i++) segments.push(line[i-1], line[i]); add('lines', segments); }
       if (data.meshes) for (const mesh of data.meshes) {
         if (!Array.isArray(mesh.positions)) throw new Error('网格缺少顶点');
