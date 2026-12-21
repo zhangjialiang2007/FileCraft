@@ -44,7 +44,10 @@ export function createRenderer(canvas, datasets, onStatus = () => {}) {
       }
       if(g.mode!=='triangles'&&g.mode!=='lines')throw new Error('仅支持线段和三角网格');
       const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions.flat()),gl.STATIC_DRAW);
+      // 直接填充 GPU 上传缓冲，避免大模型展开时额外分配一份普通数组。
+      const packed=new Float32Array(positions.length*3);
+      for(let i=0;i<positions.length;i++)packed.set(positions[i],i*3);
+      gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
       objects.push({buffer,vertices:positions,center:bounds(positions).center,count:positions.length,mode:g.mode==='triangles'?gl.TRIANGLES:gl.LINES,color:[...color.slice(0,3),color[3]??1]});
     }
     if (!objects.length) throw new Error('有效图元为空');

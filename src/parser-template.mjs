@@ -47,9 +47,11 @@ export function parse(text, options = {}) {
         const sizes = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
         const types = { 5120: ['getInt8', 1], 5121: ['getUint8', 1], 5122: ['getInt16', 2], 5123: ['getUint16', 2], 5125: ['getUint32', 4], 5126: ['getFloat32', 4] };
         const type = types[a.componentType], width = sizes[a.type];
-        if (!type || !width || !Number.isInteger(a.count) || a.count < 0 || a.count > 500000) throw new Error('glTF accessor 超出支持范围');
+        if (!type || !width || !Number.isSafeInteger(a.count) || a.count < 0) throw new Error('glTF accessor 超出支持范围');
         const bytes = buffers[b.buffer], view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         const offset = (b.byteOffset || 0) + (a.byteOffset || 0), stride = b.byteStride || type[1] * width;
+        // 按实际缓冲区容量校验元素数量，避免异常步长绕过越界检查。
+        if (!Number.isSafeInteger(stride) || stride < type[1] * width || a.count > bytes.length / stride + 1) throw new Error('glTF accessor 越界');
         const end = offset + Math.max(0, a.count - 1) * stride + type[1] * width;
         if (offset < (b.byteOffset || 0) || end > (b.byteOffset || 0) + b.byteLength || end > bytes.length) throw new Error('glTF accessor 越界');
         return Array.from({ length: a.count }, (_, i) => Array.from({ length: width }, (_, j) => view[type[0]](offset + i * stride + j * type[1], true)));
@@ -96,6 +98,5 @@ export function parse(text, options = {}) {
       }
     }
   }
-  if (geometries.reduce((sum, g) => sum + g.positions.length, 0) > 500000) throw new Error('超过 50 万顶点限制');
   return { version: 1, data, geometries, coordinates, warnings };
 }

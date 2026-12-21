@@ -16,11 +16,8 @@ export function summarize(datasets: Dataset[]): Status {
 export function validateParsed(value: unknown): asserts value is Parsed {
   const p = value as Parsed;
   if (!p || p.version !== 1 || !Array.isArray(p.geometries) || !Array.isArray(p.warnings) || !p.coordinates) throw new Error('解析输出不满足 v1 契约');
-  let count = 0;
   for (const g of p.geometries) {
     if (!['lines', 'triangles'].includes(g.mode) || !Array.isArray(g.positions)) throw new Error('场景图元契约错误');
     for (const v of g.positions) if (!Array.isArray(v) || v.length !== 3 || !v.every(Number.isFinite)) throw new Error('存在非有限或非三维坐标');
-    count += g.positions.length;
   }
-  if (count > 500000) throw new Error('超过首期 50 万顶点预算');
 }

@@ -10,7 +10,7 @@ export async function loadModel(file,mode,parse){
   const root=await parse(manager,bytes);
   if(!root)throw new Error('未找到模型默认场景');
   root.updateMatrixWorld(true);
-  const geometries=[],v=new Vector3();let count=0;
+  const geometries=[],v=new Vector3();
   // 将模型的静态世界空间顶点交给已有的 WebGL 视图，保留相机和拾取交互。
   root.traverseVisible(node=>{
     if(!node.isMesh&&!node.isLine)return;
@@ -18,8 +18,6 @@ export async function loadModel(file,mode,parse){
     if(!attr)return;
     const n=index?.count??attr.count,strip=node.isLine&&!node.isLineSegments;
     const wire=node.isMesh&&mode==='wire';
-    count+=wire?2*n:strip?2*(n-1):n;
-    if(count>500000)throw new Error('模型超过 50 万顶点限制');
     const positions=[];
     for(let i=0;i<n;i++){
       v.fromBufferAttribute(attr,index?index.getX(i):i).applyMatrix4(node.matrixWorld);
