@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 test('单文件网格、下载与重复加载基线',async({page},testInfo)=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByRole('button',{name:'载入网格示例'}).click();
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.getByRole('button',{name:/示例/})).toHaveCount(0);
+ await page.locator('#files').setInputFiles({name:'input.json',mimeType:'application/json',buffer:Buffer.from('{"meshes":[{"positions":[[0,0,0],[1,0,0],[0,1,0]]}]}')});
  const baselines=[];
  for(let i=0;i<4;i++){
   const requestFinished=page.waitForResponse(r=>r.url().endsWith('/render-check')&&r.request().method()==='POST');
   await page.getByRole('button',{name:'解析并查看结果'}).click();await requestFinished;await expect(page.locator('#scene-state')).toHaveText('已验证',{timeout:30000});await expect(page.locator('#process')).toBeEnabled();await expect(page.locator('.dataset')).toHaveCount(1);
-  const metrics=await page.evaluate(()=> (window as any).filecraftMetrics);expect(metrics.visiblePixels).toBeGreaterThan(10);expect(metrics.vertices).toBe(24);expect(metrics.buffers).toBe(2);baselines.push(metrics);
+  const metrics=await page.evaluate(()=> (window as any).filecraftMetrics);expect(metrics.visiblePixels).toBeGreaterThan(10);expect(metrics.vertices).toBe(3);expect(metrics.buffers).toBe(1);baselines.push(metrics);
  }
  await expect(page.locator('#layout, #files[multiple]')).toHaveCount(0);await page.getByRole('button',{name:'适应窗口'}).click();
  await page.locator('canvas').hover();await page.mouse.wheel(0,-100);await page.setViewportSize({width:1000,height:800});

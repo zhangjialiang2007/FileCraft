@@ -16,14 +16,9 @@ function selectFile(list){
 }
 $('files').onchange=e=>selectFile(e.target.files);
 $('dropzone').ondragover=e=>e.preventDefault();$('dropzone').ondrop=e=>{e.preventDefault();selectFile(e.dataTransfer.files);};
-$('sample').onclick=()=>{
- const positions=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[0,1.5,0],[0,-1.5,0]];
- const meshes=[[0,1,4,2,3,4,1,2,5,3,0,5],[1,2,4,3,0,4,0,1,5,2,3,5]].map((indices,i)=>({positions,indices,color:i?[.25,.55,1]:[.32,.9,.85]}));
- selectFile([new File([JSON.stringify({meshes})],'octahedron.json',{type:'application/json'})]);
-};
 async function busy(button,action){button.disabled=true;try{notice();await action();}catch(e){notice(e.message);}finally{button.disabled=false;}}
 $('process').onclick=()=>busy($('process'),async()=>{
- if(!file)throw new Error('请先选择文件或载入示例');
+ if(!file)throw new Error('请先选择文件');
  const form=new FormData();form.append('files',file);form.append('options',JSON.stringify({render:$('render').checked,description:$('description').value}));
  task=await api('/api/tasks',form);await display();
 });
