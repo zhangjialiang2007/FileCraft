@@ -92,6 +92,21 @@ test('GLB 原材质保留贴图，在线助手故障时对话仍能原位修复�
  console.log('GLB_METRICS',await page.evaluate(()=>(window as any).filecraftMetrics));
 });
 
+for(const scenario of ['cdn','local','failure'])test(`外部缓冲区 ${scenario} 加载与归档`,async({page})=>{
+ const bytes=Buffer.from(new Float32Array([-1,-1,0,1,-1,0,0,1,0]).buffer);
+ let downloads=0,archives=0;
+ await page.route('https://cdn.jsdelivr.net/**',route=>scenario==='cdn'?route.fulfill({body:bytes,contentType:'application/octet-stream',headers:{'Access-Control-Allow-Origin':'*'}}):route.abort());
+ await page.route('**/api/model/resources/download',route=>{downloads++;return route.fulfill({json:{id:'test',url:'/resource-test.bin'}});});
+ await page.route('**/resource-test.bin',route=>scenario==='failure'?route.fulfill({status:404}):route.fulfill({body:bytes,contentType:'application/octet-stream'}));
+ await page.route('**/api/model/resources/archive',route=>{archives++;return route.fulfill({json:{archived:1}});});
+ await page.goto('/');
+ const asset={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{uri:'https://cdn.jsdelivr.net/npm/example@1/model.bin',byteLength:36}],bufferViews:[{buffer:0,byteLength:36}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[-1,-1,0],max:[1,1,0]}]};
+ await page.locator('#files').setInputFiles({name:'external.gltf',mimeType:'model/gltf+json',buffer:Buffer.from(JSON.stringify(asset))});
+ await page.locator('#process').click();await page.locator('#process').click();
+ if(scenario==='failure'){await expect(page.locator('#scene-state')).toContainText('渲染失败');expect(archives).toBe(0);expect(downloads).toBe(2);}
+ else{await expect(page.locator('#metrics')).toContainText('3 顶点');expect(downloads).toBe(scenario==='local'?1:0);expect(archives).toBe(scenario==='local'?1:0);}
+});
+
 test('渲染模块语法错误只自动重试一次，用户可用对话切换线框',async({page})=>{
  const urls:string[]=[];
  await page.route('**/model/obj/*.mjs*',route=>{
@@ -135,6 +150,56 @@ test('材质修改失败保留错误和经验证的旧画面',async({page})=>{
  await expect(page.locator('#scene-state')).toContainText('材质修改失败');
  await expect(page.locator('#scene-state')).toContainText('旧画面验证通过');
  await expect(page.locator('#notice')).toContainText('材质测试错误');
+});
+
+for(const remote of [false,true])test(`FBX 一次绘制：${remote?'HTTPS 贴图解码':'跳过缺失贴图且不请求本地路径'}`,async({page})=>{
+ const fbx=`; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+\tFBXVersion: 7400
+}
+Objects:  {
+\tGeometry: 1, "Geometry::Triangle", "Mesh" {
+\t\tVertices: *9 {
+\t\t\ta: -1,-1,0,1,-1,0,0,1,0
+\t\t}
+\t\tPolygonVertexIndex: *3 {
+\t\t\ta: 0,1,-3
+\t\t}
+\t}
+\tModel: 2, "Model::Triangle", "Mesh" {
+\t}
+\tMaterial: 3, "Material::Paint", "" {
+\t\tShadingModel: "phong"
+\t}
+\tTexture: 4, "Texture::Paint", "" {
+\t\tFileName: "paint.png"
+\t}
+\tVideo: 5, "Video::Paint", "Clip" {
+\t\tRelativeFilename: "textures/paint.png"
+\t}
+}
+Connections:  {
+\tC: "OO",1,2
+\tC: "OO",2,0
+\tC: "OO",3,2
+\tC: "OP",4,3,"DiffuseColor"
+\tC: "OO",5,4
+}`;
+ let renders=0,requests=0;
+ page.on('request',r=>{if(r.url().endsWith('/api/model/render'))renders++;if(/paint\.png|\/api\/model\/resources\//.test(r.url()))requests++;});
+ await page.goto('/');
+ const url='https://cdn.jsdelivr.net/example/paint.png';
+ if(remote){
+  const png=await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
+  await page.route(url,r=>r.fulfill({body:Buffer.from(png,'base64'),contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'}}));
+ }
+ const buffer=Buffer.from(remote?fbx.replace('textures/paint.png',url):fbx);
+ await page.locator('#files').setInputFiles({name:'mesh.fbx',mimeType:'application/octet-stream',buffer});
+ await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#metrics')).toContainText('3 顶点');
+ await expect(page.locator('#history')).toContainText(remote?'缺少贴图所需的 UV':'已跳过 1 张不可用贴图');
+ expect(renders).toBe(1);expect(requests).toBe(remote?2:0);
+ console.log('FBX 首帧 ms',await page.evaluate(()=>(window as any).filecraftMetrics.firstFrameMs));
 });
 
 test('OBJ 直接预览不提交解析任务',async({page})=>{

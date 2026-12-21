@@ -54,10 +54,12 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
     }
   }
   function diagnose(){
-    const info=`当前场景：${json.images?.length||0} 张图片，${maps.size} 张可用基础色贴图。`;
+    const fbx=root.fbxTextures;
+    const info=`当前场景：${fbx?.total??json.images?.length??0} 张图片，${maps.size} 张可用基础色贴图。`;
     const warnings=[];
+    if(fbx?.missing)warnings.push(`FBX 已跳过 ${fbx.missing} 张不可用贴图，保留几何和可用材质。单文件无法读取旁边的贴图，请在导出 FBX 时嵌入媒体，或检查 HTTPS 图片地址。`);
     if(missingUV)warnings.push(`${missingUV} 个网格缺少贴图所需的 UV 坐标，请补齐后重新导出。`);
-    if(json.images?.some(image=>image.uri&&!/^data:/i.test(image.uri)))warnings.push('外部图片未加载，请将贴图嵌入 GLB。');
+    if(!maps.size&&json.images?.some(image=>image.uri&&!/^data:/i.test(image.uri)))warnings.push('外部图片未绑定为可用基础色贴图，请检查材质绑定。');
     if(!maps.size&&!warnings.length)warnings.push(json.materials?.some(m=>m.pbrMetallicRoughness?.baseColorTexture)?'当前场景未加载基础色贴图，请检查图片编码和材质绑定。':'未绑定基础色贴图，无法从白色材质还原原图，请带贴图重新导出。');
     if(maps.size)warnings.push(({standard:'正在使用原始材质。',texture:'正在直接显示基础色贴图，不受光照和底色影响。',basic:'基础色模式不显示贴图。',wire:'线框模式不显示贴图。'})[mode]);
     return info+warnings.join('');

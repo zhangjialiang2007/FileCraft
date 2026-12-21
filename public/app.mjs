@@ -216,6 +216,10 @@ async function renderModel(mode){
       if(!result?.vertices||result.status==='failed'||result.visiblePixels===0)throw Error('未检测到可见图元');
       // 候选画布保持隐藏，验证通过才交给展示页。
       renderer=candidate;
+      if(candidate.resourceIds?.length){
+        try{await api('/api/model/resources/archive',{ids:candidate.resourceIds});say('外部资源已通过加载与首帧验证，并归档到本地资源目录。');}
+        catch(error){say(`预览成功，资源归档失败：${error.message}`);}
+      }
       const link=$('render-download');link.href=path;link.download=`${model}-renderer.mjs`;link.hidden=false;
       say(`结果展示员：${model.toUpperCase()} ${label}预览已通过 WebGL 画面验证。`);
       if(renderer.diagnose)say(renderer.diagnose()+'\n'+renderHelp);

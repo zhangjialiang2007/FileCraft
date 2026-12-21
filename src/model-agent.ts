@@ -86,12 +86,14 @@ export async function render(canvas,file,status){
     const loader=new ${loader}(manager);
     ${meshopt?'loader.setMeshoptDecoder(MeshoptDecoder);':''}
     return ${parse};
-  });
+  },'${format}');
   const root=${gltf?'asset.scene':'asset'};
   if(!root)throw Error('没有默认场景');
   const scene=new Scene();scene.add(root);
   ${layout.code}
-  return renderScene(canvas,status,'${mode}',start,root,${gltf?'asset.parser.json':'{}'},scene,camera,${layout.view},${!retry});
+  const preview=renderScene(canvas,status,'${mode}',start,root,${gltf?'asset.parser.json':'{}'},scene,camera,${layout.view},${!retry});
+  preview.resourceIds=asset.resourceIds||[];
+  return preview;
 }`;
   const id=digest(entry),cacheKey=key(format,mode,id),cached=bundles.has(cacheKey);
   if(!cached){

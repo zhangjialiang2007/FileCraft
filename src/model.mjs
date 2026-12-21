@@ -1,13 +1,104 @@
-import { LoadingManager, Vector3 } from 'three';
+import { LoadingManager, Texture, TextureLoader, Vector3 } from 'three';
 
-export async function readModel(file,parse){
-  const bytes=await file.arrayBuffer(), manager=new LoadingManager();
-  // 单文件预览禁止模型引用站点接口、外部网络或本机路径。
-  manager.setURLModifier(url=>{
-    if(/^(data:|blob:)/i.test(url))return url;
-    throw new Error('模型引用了外部资源，请上传自包含文件');
-  });
-  return parse(manager,bytes);
+// FBXLoader 同步创建材质，先记录纹理引用，解析完成后再异步填充图片，不重复解析几何。
+async function readFBX(manager,bytes,parse,prepare){
+  const loader=new TextureLoader(manager),references=new Map(),missing=new Set(),resourceIds=[];
+  loader.load=uri=>{
+    const texture=new Texture();
+    references.set(texture.source,uri);
+    return texture;
+  };
+  manager.addHandler(/^\./,loader);
+  try{
+    const root=await parse(manager,bytes),bindings=new Map();
+    root.traverse(node=>{
+      for(const material of [node.material].flat()){
+        if(!material)continue;
+        for(const [key,texture] of Object.entries(material)){
+          if(!texture?.isTexture||texture.image)continue;
+          const uri=references.get(texture.source);
+          if(!bindings.has(uri))bindings.set(uri,[]);
+          bindings.get(uri).push({material,key,texture});
+        }
+      }
+    });
+    let external=0;
+    for(const [uri,slots] of bindings){
+      try{
+        let url=uri,id;
+        if(!/^(data:|blob:)/i.test(uri)){
+          if(!/^https:\/\//i.test(uri)||++external>32)throw Error('贴图地址不可用');
+          ({url,id}=await prepare(uri));
+        }
+        const image=new Image();image.src=url;await image.decode();
+        for(const {texture} of slots){texture.image=image;texture.needsUpdate=true;}
+        if(id)resourceIds.push(id);
+      }catch{
+        // 只移除失败的纹理槽，保留原材质颜色、其他贴图及几何。
+        for(const {material,key,texture} of slots){material[key]=null;texture.dispose();}
+        missing.add(uri);
+      }
+    }
+    root.resourceIds=resourceIds;
+    root.fbxTextures={total:bindings.size,missing:missing.size};
+    return root;
+  }finally{
+    for(const uri of references.values())if(/^blob:/i.test(uri))URL.revokeObjectURL(uri);
+  }
+}
+
+export async function readModel(file,parse,format){
+  const bytes=await file.arrayBuffer(),manager=new LoadingManager(),urls=new Map(),objects=[],resourceIds=[];
+  const api=async(endpoint,body)=>{
+    const response=await fetch(`/api/model/resources/${endpoint}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await response.json();if(!response.ok)throw Error(data.error||'资源处理失败');return data;
+  };
+  async function prepare(uri){
+      const plan=await api('plan',{url:uri});
+      let blob,id;
+      try{
+        const response=await fetch(plan.cdn,{signal:AbortSignal.timeout(8000),credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!response.ok)throw Error('CDN 不可用');
+        const reader=response.body.getReader(),chunks=[];let size=0;
+        try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>32*1024*1024)throw Error('资源超过 32 MiB');chunks.push(value);}}finally{await reader.cancel();}
+        if(!size)throw Error('CDN 响应为空');blob=new Blob(chunks,{type:response.headers.get('content-type')||'application/octet-stream'});
+      }catch{
+        const local=await api('download',{url:uri});
+        const response=await fetch(local.url);if(!response.ok)throw Error('本地临时资源读取失败');
+        blob=await response.blob();id=local.id;
+      }
+      const url=URL.createObjectURL(blob);objects.push(url);return {url,id};
+  }
+  try{
+    if(format==='fbx')return await readFBX(manager,bytes,parse,prepare);
+    // glTF/GLB 必须在解析前准备缓冲区，不能按可选贴图降级。
+    let json;
+    try{
+      const view=new DataView(bytes);
+      if(bytes.byteLength>=20&&view.getUint32(0,true)===0x46546c67){
+        const length=view.getUint32(12,true);json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,length)));
+      }else json=JSON.parse(new TextDecoder().decode(bytes));
+    }catch{}
+    const external=[...new Set([...(json?.buffers||[]),...(json?.images||[])].map(x=>x.uri).filter(uri=>typeof uri==='string'&&!/^(data:|blob:)/i.test(uri)))];
+    if(external.length>32)throw Error('外部资源数量超过 32');
+    for(const uri of external){
+      if(!/^https:\/\//i.test(uri))throw Error('模型引用相对路径资源，请提供自包含文件或完整 HTTPS 资源地址');
+      const {url,id}=await prepare(uri);urls.set(uri,url);if(id)resourceIds.push(id);
+    }
+    manager.setURLModifier(url=>{
+      if(urls.has(url))return urls.get(url);
+      if(/^(data:|blob:)/i.test(url))return url;
+      throw Error('模型引用了未准备的外部资源，请使用 glTF/GLB 完整 HTTPS 资源地址');
+    });
+    const loaded=new Promise((resolve,reject)=>{manager.onLoad=resolve;manager.onError=url=>reject(Error(`资源加载失败：${url}`));});
+    // 某些加载器先返回场景再异步加载贴图，等待 LoadingManager 后才能交给首帧验证。
+    let started=false;manager.onStart=()=>{started=true;};
+    loaded.catch(()=>{});
+    const asset=await parse(manager,bytes);
+    if(started)await loaded;
+    Object.defineProperty(asset,'resourceIds',{value:resourceIds});
+    return asset;
+  }finally{for(const url of objects)URL.revokeObjectURL(url);}
 }
 
 export async function loadModel(file,mode,parse){

@@ -9,6 +9,7 @@ import { chat, newTask, processTask, loadTask, answerTask, saveTask } from './wo
 import { digest } from './execution.ts';
 import { validateRendering } from './render-validation.ts';
 import { asInputFile } from './file-detection.ts';
+import { resourcePlan, downloadResource, resourceFile, archiveResources } from './render-resources.ts';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -16,7 +17,8 @@ app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) { res.status(403).json({ error: '不允许跨站请求' }); return; }
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'");
+  const resourceHosts=['cdn.jsdelivr.net','unpkg.com',...(process.env.FILECRAFT_RESOURCE_HOSTS||'').split(',')].map(x=>x.trim()).filter(x=>/^[a-z0-9.-]+$/i.test(x)).map(x=>`https://${x}`).join(' ');
+  res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob: ${resourceHosts}; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'`);
   next();
 });
 app.use(express.json({ limit: '128mb' }));
@@ -100,6 +102,13 @@ app.get('/model/:format/:mode.mjs',async(req,res)=>{
   const code=modelBundle(format,mode,id);
   if(!code){res.sendStatus(404);return;}
   res.type('application/javascript').send(await code);
+});
+app.post('/api/model/resources/plan',(req,res)=>res.json(resourcePlan(req.body?.url)));
+app.post('/api/model/resources/download',async(req,res)=>res.json(await downloadResource(req.body?.url)));
+app.post('/api/model/resources/archive',async(req,res)=>res.json(await archiveResources(req.body?.ids)));
+app.get('/api/model/resources/:id',async(req,res)=>{
+  const file=await resourceFile(req.params.id);
+  res.type('application/octet-stream').sendFile(file);
 });
 app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });
