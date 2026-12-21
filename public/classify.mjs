@@ -29,7 +29,22 @@ export async function classify(file){
     try{
       const data=JSON.parse(text);
       if(data?.asset?.version==='2.0')return scene('gltf',data);
-      return result(null,'普通 JSON，未发现 glTF 场景结构');
+      // Three.js 场景需要对象层级及实际几何引用，普通 JSON 不凭后缀进入模型加载器。
+      if(data?.metadata?.type==='Object'&&data.object&&Array.isArray(data.geometries)){
+        const geometries=new Set(data.geometries.map(g=>g.uuid));
+        const nodes=[data.object];let meshes=0;
+        while(nodes.length){
+          const node=nodes.pop();
+          if(!node||typeof node.type!=='string'||node.children&&!Array.isArray(node.children))return unknown;
+          if(node.type==='Mesh'){
+            if(!geometries.has(node.geometry))return unknown;
+            meshes++;
+          }
+          if(node.children)nodes.push(...node.children);
+        }
+        if(meshes)return {format:'three-json',features:{meshes,images:Array.isArray(data.images)?data.images.length:0},evidence:'Three.js Object 元数据、对象层级及网格几何引用匹配'};
+      }
+      return result(null,'普通 JSON，未发现受支持的模型场景结构');
     }catch{return unknown;}
   }
   if(/^FBXHeaderExtension:\s*\{/m.test(text)&&/FBXVersion:\s*\d{4}/.test(text)&&/^Objects:\s*\{/m.test(text))return result('fbx','FBX 文本头、版本和对象段匹配');

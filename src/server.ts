@@ -110,6 +110,7 @@ app.get('/api/model/resources/:id',async(req,res)=>{
   const file=await resourceFile(req.params.id);
   res.type('application/octet-stream').sendFile(file);
 });
+app.get('/vendor/zip.mjs',(_req,res)=>res.sendFile(path.resolve('node_modules/@zip.js/zip.js/index-native.min.js')));
 app.use(express.static(path.resolve('public')));
 app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

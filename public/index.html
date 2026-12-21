@@ -10,10 +10,14 @@
     <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#3462df" d="M2 2h24v7H10v17H2z"/><path fill="#72a0ff" d="M13 12h10v6H13z"/></svg>FileCraft</div>
     <div id="source">
       <h1>数据源</h1>
-      <label id="dropzone"><input id="files" type="file">
+      <label id="dropzone"><input id="files" type="file" multiple>
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="#e2ebff" d="M10 5h18l10 10v27H10z"/><path d="M28 5v11h10M24 34V21m-6 6 6-6 6 6"/></svg>
-        <strong id="file-list">点击选择或拖入文件</strong><small id="size">一次上传一个文件</small>
+        <strong id="file-list">点击选择或拖入文件、文件夹或 ZIP</strong><small id="size">可多选模型和依赖文件，含子目录时建议选择文件夹或 ZIP</small>
       </label>
+      <div class="inputs">
+        <label id="folder-label">选择文件夹<input id="folder" type="file" webkitdirectory multiple></label>
+        <select id="entry" aria-label="模型主文件" hidden></select>
+      </div>
     </div>
     <section id="results" hidden>
       <h1>解析结果</h1>

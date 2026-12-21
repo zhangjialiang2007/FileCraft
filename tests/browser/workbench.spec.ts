@@ -26,7 +26,9 @@ test('单文件网格、下载与重复加载基线',async({page},testInfo)=>{
   await expect(page.locator('#render-download')).toBeVisible();await expect(page.locator('#results')).toBeHidden();
   const metrics=await page.evaluate(()=> (window as any).filecraftMetrics);expect(metrics.visiblePixels).toBeGreaterThan(10);expect(metrics.vertices).toBe(3);expect(metrics.buffers).toBe(1);baselines.push(metrics);
  }
- await expect(page.locator('#layout, #files[multiple]')).toHaveCount(0);await page.getByRole('button',{name:'适应窗口'}).click();
+ await expect(page.locator('#layout')).toHaveCount(0);
+ await expect(page.locator('#files[multiple], #folder[webkitdirectory]')).toHaveCount(2);
+ await page.getByRole('button',{name:'适应窗口'}).click();
  await page.locator('canvas').hover();await page.mouse.wheel(0,-100);await page.setViewportSize({width:1000,height:800});
  await expect(page.locator('#data-content')).toContainText('meshes');
  const response=await page.request.get(await page.locator('#render-download').getAttribute('href') as string);expect(response.ok()).toBeTruthy();expect(await response.text()).toContain('export function createRenderer');

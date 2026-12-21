@@ -22,6 +22,7 @@ function update(){
   ['source','results','preview'].forEach((id,i)=>$(id).hidden=i!==step);
   $('back').hidden=$('forward').hidden=reached===0;
   $('back').disabled=busy||step===0;$('forward').disabled=busy||step>=reached;
+  $('folder').disabled=$('entry').disabled=busy;
   $('process').hidden=step===2;$('process').disabled=$('files').disabled=$('description').disabled=busy;
   $('process').textContent=step===1&&ready()?'渲染结果':'解析文件';
   $('fit').hidden=!renderer;
@@ -38,18 +39,36 @@ function clearResults(){
   fresh.onclick=canvas.onclick;fresh.style.visibility='';canvas.replaceWith(fresh);
   pendingTexture=false;lastRenderError='';delete window.filecraftMetrics;
 }
-function selectFile(list){
-  if(busy||step!==0)return;
-  const candidate=list[0],length=list.length;$('files').value='';
-  if(length!==1)return notice('每次仅支持一个文件');
-  if(reached&&!confirm('更换文件会覆盖后续解析和渲染结果，是否继续？'))return;
-  if(file){description='';chatText='';$('description').value='';}
-  clearResults();file=candidate;$('file-list').textContent=file.name;
-  $('size').textContent=`${Math.ceil(file.size/1024)} KB · 点击重新选择`;go(0);
+import {selection,dropped,localResolver} from './model-input.mjs';
+let input,resolveLocal,mainPath;
+function choose(index){
+  clearResults();[mainPath,file]=input.models[index];resolveLocal=localResolver(input,mainPath);
+  $('file-list').textContent=mainPath;
+  $('size').textContent=`${input.files?input.files.size+' 个文件 · ':''}${Math.ceil(input.size/1024)} KB · 点击重新选择`;go(0);
 }
-$('files').onchange=e=>selectFile(e.target.files);
+async function selectFile(list){
+  if(busy||step!==0)return;
+  busy=true;update();notice('正在读取文件…');
+  try{
+    const entries=await list;if(!entries.length)return notice();
+    if(reached&&!confirm('更换文件会覆盖后续解析和渲染结果，是否继续？'))return notice();
+    const next=await selection(entries);
+    if(file){description='';chatText='';$('description').value='';}
+    input=next;
+    $('entry').replaceChildren(...input.models.map(([path],i)=>new Option(path,String(i))));
+    $('entry').hidden=input.models.length<2;choose(0);
+  }catch(error){notice(`读取失败：${error.message}`);}
+  finally{busy=false;update();}
+}
+$('entry').onchange=e=>{
+  if(reached&&!confirm('更换主文件会覆盖后续结果，是否继续？')){e.target.selectedIndex=input.models.findIndex(([path])=>path===mainPath);return;}
+  choose(e.target.selectedIndex);
+};
+$('folder').onchange=$('files').onchange=e=>{
+  const entries=Array.from(e.target.files,f=>[f.webkitRelativePath||f.name,f]);e.target.value='';selectFile(entries);
+};
 $('dropzone').ondragover=e=>e.preventDefault();
-$('dropzone').ondrop=e=>{e.preventDefault();selectFile(e.dataTransfer.files);};
+$('dropzone').ondrop=e=>{e.preventDefault();if(!busy)selectFile(dropped(e.dataTransfer));};
 let online=false,chatText='';
 $('mode').textContent='本地模式';
 fetch('/api/chat').then(r=>r.json()).then(({enabled})=>{
@@ -210,7 +229,7 @@ async function renderModel(mode){
       const path=`/model/${model}/${mode}.mjs?id=${job.id}&request=${crypto.randomUUID()}`;
       const module=await import(path);
       stage='加载与绘制';
-      candidate=await module.render(canvas,file,onStatus);
+      candidate=await module.render(canvas,file,onStatus,resolveLocal);
       stage='首帧验证';
       const result=candidate.verify();
       if(!result?.vertices||result.status==='failed'||result.visiblePixels===0)throw Error('未检测到可见图元');
@@ -257,7 +276,7 @@ async function render(mode){
   }
 }
 $('process').onclick=()=>run();
-const recovery='可发送“线框”或“基础色”重新渲染。若资源缺失，请返回更换为自包含模型。';
+const recovery='可发送“线框”或“基础色”重新渲染。若资源缺失，请返回并一起选择模型及依赖文件，或选择完整文件夹或 ZIP。';
 async function run(mode){
   if(busy)return;
   busy=true;notice();update();

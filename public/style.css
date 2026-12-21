@@ -9,6 +9,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,440px);he
 h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.4px}h2{font-size:17px}
 #source{margin:auto auto 0;width:min(100%,540px)}
 #source h1{text-align:center;margin-bottom:22px;font-size:26px}
+#source .inputs{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+#folder-label{position:relative;overflow:hidden;color:#3462df;cursor:pointer}
+#folder-label:focus-within{outline:2px solid #3462df}
+#folder{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#entry{max-width:100%;padding:6px;border:1px solid #a7bce5;border-radius:6px;color:inherit}
 #dropzone{display:flex;flex-direction:column;position:relative;align-items:center;justify-content:center;background:white;border:1.5px dashed #a7bce5;border-radius:18px;min-height:clamp(185px,30vh,320px);padding:28px;text-align:center;gap:8px;transition:.2s;overflow-wrap:anywhere}
 #dropzone:hover,#dropzone:focus-within{border-color:#3564dc;background:#f1f6ff}
 #dropzone input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}

@@ -1,4 +1,11 @@
-import { LoadingManager, Texture, TextureLoader, Vector3 } from 'three';
+import { DoubleSide, LoadingManager, Mesh, MeshStandardMaterial, Texture, TextureLoader, Vector3 } from 'three';
+
+// 几何加载器已经处理颜色空间，此处保留顶点色及 STL 透明度，不重复转换。
+export function geometryModel(geometry){
+  if(!geometry.hasAttribute('normal'))geometry.computeVertexNormals();
+  const opacity=Number.isFinite(geometry.alpha)?Math.max(0,Math.min(1,geometry.alpha)):1;
+  return new Mesh(geometry,new MeshStandardMaterial({side:DoubleSide,vertexColors:geometry.hasAttribute('color'),opacity,transparent:opacity<1}));
+}
 
 // FBXLoader 同步创建材质，先记录纹理引用，解析完成后再异步填充图片，不重复解析几何。
 async function readFBX(manager,bytes,parse,prepare){
@@ -27,7 +34,7 @@ async function readFBX(manager,bytes,parse,prepare){
       try{
         let url=uri,id;
         if(!/^(data:|blob:)/i.test(uri)){
-          if(!/^https:\/\//i.test(uri)||++external>32)throw Error('贴图地址不可用');
+          if(!uri||(/^https:\/\//i.test(uri)&&++external>32))throw Error('贴图地址不可用');
           ({url,id}=await prepare(uri));
         }
         const image=new Image();image.src=url;await image.decode();
@@ -47,13 +54,18 @@ async function readFBX(manager,bytes,parse,prepare){
   }
 }
 
-export async function readModel(file,parse,format){
+export async function readModel(file,parse,format,resolveLocal){
   const bytes=await file.arrayBuffer(),manager=new LoadingManager(),urls=new Map(),objects=[],resourceIds=[];
   const api=async(endpoint,body)=>{
     const response=await fetch(`/api/model/resources/${endpoint}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await response.json();if(!response.ok)throw Error(data.error||'资源处理失败');return data;
   };
   async function prepare(uri){
+      if(!/^https:\/\//i.test(uri)){
+        const local=resolveLocal?.(uri);
+        if(!local)throw Error(`缺少本地依赖 ${uri}，请一起选择模型和依赖文件，或选择完整文件夹或 ZIP`);
+        const url=URL.createObjectURL(local);objects.push(url);return {url};
+      }
       const plan=await api('plan',{url:uri});
       let blob,id;
       try{
@@ -79,16 +91,16 @@ export async function readModel(file,parse,format){
         const length=view.getUint32(12,true);json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,length)));
       }else json=JSON.parse(new TextDecoder().decode(bytes));
     }catch{}
-    const external=[...new Set([...(json?.buffers||[]),...(json?.images||[])].map(x=>x.uri).filter(uri=>typeof uri==='string'&&!/^(data:|blob:)/i.test(uri)))];
-    if(external.length>32)throw Error('外部资源数量超过 32');
+    const references=format==='three-json'?(json?.images||[]).flatMap(image=>Array.isArray(image.url)?image.url:[image.url]):[...(json?.buffers||[]),...(json?.images||[])].map(x=>x.uri);
+    const external=[...new Set(references.filter(uri=>typeof uri==='string'&&!/^(data:|blob:)/i.test(uri)))];
+    if(external.filter(uri=>/^https:\/\//i.test(uri)).length>32)throw Error('外部资源数量超过 32');
     for(const uri of external){
-      if(!/^https:\/\//i.test(uri))throw Error('模型引用相对路径资源，请提供自包含文件或完整 HTTPS 资源地址');
       const {url,id}=await prepare(uri);urls.set(uri,url);if(id)resourceIds.push(id);
     }
     manager.setURLModifier(url=>{
       if(urls.has(url))return urls.get(url);
       if(/^(data:|blob:)/i.test(url))return url;
-      throw Error('模型引用了未准备的外部资源，请使用 glTF/GLB 完整 HTTPS 资源地址');
+      throw Error('模型引用了未准备的外部资源，请提供自包含模型或允许的完整 HTTPS 资源地址');
     });
     const loaded=new Promise((resolve,reject)=>{manager.onLoad=resolve;manager.onError=url=>reject(Error(`资源加载失败：${url}`));});
     // 某些加载器先返回场景再异步加载贴图，等待 LoadingManager 后才能交给首帧验证。
@@ -96,6 +108,7 @@ export async function readModel(file,parse,format){
     loaded.catch(()=>{});
     const asset=await parse(manager,bytes);
     if(started)await loaded;
+    if(format==='three-json')asset.modelImageCount=json?.images?.length||0;
     Object.defineProperty(asset,'resourceIds',{value:resourceIds});
     return asset;
   }finally{for(const url of objects)URL.revokeObjectURL(url);}

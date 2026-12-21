@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export function renderScene(canvas,status,mode,started,root,json,scene,camera,view,antialias){
   scene.background=new Color(0x090e16);
   const meshes=[],resources=new Set(),maps=new Set();
-  let vertices=0,meshVertices=0,missingUV=0;
+  let vertices=0,meshVertices=0,missingUV=0,materialCount=0,vertexColorCount=0;
   root.traverseVisible(node=>{
     if(!node.geometry)return;
     resources.add(node.geometry);
@@ -17,11 +17,16 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
     }
     if(!node.isMesh)return;
     meshVertices+=n*(node.isInstancedMesh?node.count:1);
-    const original=node.material,map=original.map;
-    const uv=node.geometry.getAttribute(map?.channel?`uv${map.channel}`:'uv');
-    if(map&&uv)maps.add(map);
-    if(map&&!uv)missingUV++;
-    meshes.push({node,original,map:uv?map:null});
+    const original=node.material;
+    const slots=[original].flat().map(material=>{
+      materialCount++;
+      if(material.vertexColors&&node.geometry.hasAttribute('color'))vertexColorCount++;
+      const map=material.map,uv=node.geometry.getAttribute(map?.channel?`uv${map.channel}`:'uv');
+      if(map&&uv)maps.add(map);
+      if(map&&!uv)missingUV++;
+      return {material,map:uv?map:null};
+    });
+    meshes.push({node,original,slots});
   });
   const box=new Box3().setFromObject(root),center=box.getCenter(new Vector3()),radius=box.getSize(new Vector3()).length()/2;
   if(!vertices||!Number.isFinite(radius)||!radius)throw new Error('模型顶点无效或没有可见图元');
@@ -44,23 +49,31 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
   function apply(next){
     mode=next;
     for(const item of meshes){
-      const {node,original,map}=item;
-      if(mode==='standard'||(mode==='texture'&&!map)){node.material=original;continue;}
+      const {node,original,slots}=item;
+      if(mode==='standard'){node.material=original;continue;}
       if(!item[mode]){
-        item[mode]=new MeshBasicMaterial({map:mode==='texture'?map:null,color:mode==='texture'?0xffffff:0x4dccff,side:DoubleSide,wireframe:mode==='wire',transparent:original.transparent,alphaTest:original.alphaTest});
-        resources.add(item[mode]);
+        // 保持材质槽顺序，geometry.groups 的 materialIndex 始终指向原来的分组。
+        const materials=slots.map(({material,map})=>{
+          if(mode==='texture'&&!map)return material;
+          const direct=mode==='texture';
+          const derived=new MeshBasicMaterial({map:direct?map:null,color:direct?0xffffff:mode==='wire'?0x4dccff:material.color??0xffffff,vertexColors:!direct&&mode!=='wire'&&material.vertexColors,side:material.side??DoubleSide,wireframe:mode==='wire',transparent:material.transparent,opacity:material.opacity,alphaTest:material.alphaTest,depthWrite:material.depthWrite});
+          resources.add(derived);return derived;
+        });
+        item[mode]=Array.isArray(original)?materials:materials[0];
       }
       node.material=item[mode];
     }
   }
   function diagnose(){
     const fbx=root.fbxTextures;
-    const info=`当前场景：${fbx?.total??json.images?.length??0} 张图片，${maps.size} 张可用基础色贴图。`;
+    const info=`当前场景：${fbx?.total??root.modelImageCount??json.images?.length??0} 张图片，${maps.size} 张可用基础色贴图。`;
     const warnings=[];
-    if(fbx?.missing)warnings.push(`FBX 已跳过 ${fbx.missing} 张不可用贴图，保留几何和可用材质。单文件无法读取旁边的贴图，请在导出 FBX 时嵌入媒体，或检查 HTTPS 图片地址。`);
+    if(fbx?.missing)warnings.push(`FBX 已跳过 ${fbx.missing} 张不可用贴图，保留几何和可用材质。请一起选择模型和贴图，检查相对路径或 HTTPS 地址，也可在导出时嵌入媒体。`);
     if(missingUV)warnings.push(`${missingUV} 个网格缺少贴图所需的 UV 坐标，请补齐后重新导出。`);
     if(!maps.size&&json.images?.some(image=>image.uri&&!/^data:/i.test(image.uri)))warnings.push('外部图片未绑定为可用基础色贴图，请检查材质绑定。');
-    if(!maps.size&&!warnings.length)warnings.push(json.materials?.some(m=>m.pbrMetallicRoughness?.baseColorTexture)?'当前场景未加载基础色贴图，请检查图片编码和材质绑定。':'未绑定基础色贴图，无法从白色材质还原原图，请带贴图重新导出。');
+    warnings.push(`保留 ${materialCount} 个材质槽，${vertexColorCount} 个材质槽使用顶点颜色。`);
+    if(root.materialLibraries?.length)warnings.push('OBJ 引用了外部 MTL，当前单文件未提供材质库，无法还原其中的颜色与贴图。');
+    if(!maps.size)warnings.push(json.materials?.some(m=>m.pbrMetallicRoughness?.baseColorTexture)?'当前场景未加载基础色贴图，请检查图片编码和材质绑定。':'当前使用材质基础色或顶点颜色，没有可用基础色贴图。');
     if(maps.size)warnings.push(({standard:'正在使用原始材质。',texture:'正在直接显示基础色贴图，不受光照和底色影响。',basic:'基础色模式不显示贴图。',wire:'线框模式不显示贴图。'})[mode]);
     return info+warnings.join('');
   }
@@ -71,7 +84,7 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
     let visiblePixels=0;
     for(let i=0;i<pixels.length;i+=4)if(Math.abs(pixels[i]-9)>2||Math.abs(pixels[i+1]-14)>2||Math.abs(pixels[i+2]-22)>2)visiblePixels++;
     if(!visiblePixels||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw new Error('未检测到可见图元或 WebGL 上下文异常');
-    return {status:'success',mode,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,firstFrameMs:performance.now()-start,textureCount:maps.size};
+    return {status:'success',mode,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,firstFrameMs:performance.now()-start,textureCount:maps.size,materialCount,vertexColorCount,missingUV};
   }
   const observer=new ResizeObserver(resize);
   const lost=()=>status?.({status:'failed',diagnostic:'WebGL 上下文丢失，等待恢复'});

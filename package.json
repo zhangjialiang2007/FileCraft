@@ -18,6 +18,7 @@
   "dependencies": {
     "@langchain/langgraph": "1.8.1",
     "@langchain/openai": "1.9.0",
+    "@zip.js/zip.js": "2.28.0",
     "busboy": "1.6.0",
     "esbuild": "0.28.2",
     "express": "5.3.0",
