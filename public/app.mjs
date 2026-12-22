@@ -2,6 +2,9 @@ import { createRenderer } from './renderer.mjs';
 const $=id=>document.getElementById(id);
 const incomplete='文件尚未完成解析，请查看右侧消息。';
 const modelMessage='当前文件为模型文件，无需解析，可以直接渲染';
+const templatesKey='filecraft-input-templates';
+let templates=[];
+try{const saved=JSON.parse(localStorage.getItem(templatesKey)||'[]');if(Array.isArray(saved))templates=saved.filter(item=>typeof item==='string'&&item.trim()).slice(0,20);}catch{}
 let file,task,model,renderer,page=0,step=0,reached=0,busy=false,description='',submitted='';
 function element(tag,text,cls){
   const node=document.createElement(tag);node.textContent=text??'';if(cls)node.className=cls;return node;
@@ -41,6 +44,39 @@ function update(){
   $('fit').hidden=!renderer;
 }
 function go(to){step=to;reached=Math.max(to,reached);notice();update();}
+function saveTemplates(next){try{localStorage.setItem(templatesKey,JSON.stringify(next));templates=next;return true;}catch{notice('浏览器无法保存模板，请检查本地存储设置。');return false;}}
+function closeTemplatePicker(){$('template-picker').hidden=true;$('use-template').setAttribute('aria-expanded','false');}
+function refreshTemplatePicker(){
+  const picker=$('template-picker');picker.replaceChildren();
+  // 使用独立按钮，避免删除模板时同时触发填入操作。
+  templates.forEach((item,index)=>{
+    const row=element('div','','template-row'),use=element('button',item,'template-use'),remove=element('button','×','template-delete');
+    use.type=remove.type='button';use.title=item;remove.setAttribute('aria-label',`删除模板 ${item}`);
+    use.onclick=()=>{$('description').value=item;$('description').focus();closeTemplatePicker();notice('已填入输入模板，可直接修改后提交。');};
+    remove.onclick=()=>{
+      if(!saveTemplates(templates.filter((_,i)=>i!==index)))return;
+      refreshTemplatePicker();notice('输入模板已删除。');
+      (picker.querySelectorAll('.template-delete')[Math.min(index,templates.length-1)]||$('use-template')).focus();
+    };
+    row.append(use,remove);picker.append(row);
+  });
+  if(!templates.length)closeTemplatePicker();
+}
+$('save-template').onclick=()=>{
+  const value=$('description').value.trim();
+  if(!value){notice('请先输入要保存的模板内容。');return;}
+  if(templates.includes(value)){notice('该输入模板已经保存。');return;}
+  if(saveTemplates([value,...templates].slice(0,20))){refreshTemplatePicker();notice('输入模板已保存。');}
+};
+$('use-template').onclick=()=>{
+  if(!templates.length){notice('还没有保存的输入模板。');return;}
+  const picker=$('template-picker');picker.hidden=!picker.hidden;
+  $('use-template').setAttribute('aria-expanded',String(!picker.hidden));
+  if(!picker.hidden)picker.querySelector('.template-use').focus();
+};
+document.addEventListener('click',event=>{if(!event.target.closest('.template-actions'))closeTemplatePicker();});
+$('template-picker').onkeydown=event=>{if(event.key==='Escape'){closeTemplatePicker();$('use-template').focus();}};
+refreshTemplatePicker();
 $('back').onclick=()=>go(step-1);
 $('forward').onclick=()=>go(step+1);
 function clearResults(){
@@ -427,20 +463,5 @@ $('json-download').onclick=()=>{
 $('fit').onclick=()=>renderer?.fit();
 $('scene').onclick=e=>{const hit=renderer?.pick(e.offsetX,e.offsetY);if(hit)notice(`${file.name} · 源坐标：${hit.source.join(', ')}`);};
 window.addEventListener('beforeunload',()=>renderer?.dispose());
-async function restoreTask(){
-  const id=sessionStorage.getItem('activeTask');
-  if(!id||!/^[a-f0-9-]{36}$/.test(id))return;
-  busy=true;update();
-  try{
-    const response=await fetch(`/api/tasks/${id}`);
-    if(!response.ok)throw new Error('无法恢复任务，请重新选择文件');
-    const saved=await resumeAnalysis(await response.json()),original=saved.files[0];
-    const bytes=original?.bytes?Uint8Array.from(atob(original.bytes),c=>c.charCodeAt(0)):original?.text;
-    file=bytes===undefined?null:new File([bytes],original.name,{type:original.mimeType});
-    $('file-list').textContent=saved.datasets[0].name;
-    for(const item of saved.analysis?.history||[]){say(item.text);say(item.answer,'user');}
-    presentTask(saved);
-  }catch(error){notice(error.message);}
-  finally{busy=false;update();}
-}
-update();restoreTask();
+sessionStorage.removeItem('activeTask');
+update();

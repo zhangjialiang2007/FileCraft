@@ -1,4 +1,18 @@
-import { test, expect } from '@playwright/test';
+﻿import { test, expect } from '@playwright/test';
+
+test('刷新后回到初始阶段且输入模板可保存复用',async({page})=>{
+ await page.goto('/');await page.evaluate(()=>localStorage.removeItem('filecraft-input-templates'));
+ await page.locator('#files').setInputFiles({name:'refresh.txt',mimeType:'text/plain',buffer:Buffer.from('name,value\\na,1')});
+ await page.locator('#description').fill('类型：表格，行业：通用，存储信息：测试');await page.locator('#process').click();await page.locator('#process').click();
+ await expect(page.locator('#data-content')).toContainText('name');
+ await page.locator('#description').fill('类型：LAS，行业：石油，存储信息：测井曲线');await page.locator('#save-template').click();await expect(page.locator('#notice')).toContainText('输入模板已保存');
+ await page.locator('#description').fill('类型：表格，行业：地质，存储信息：井深');await page.locator('#save-template').click();await expect(page.locator('#template-picker')).toBeHidden();
+ await page.locator('#description').clear();await page.locator('#use-template').click();await page.locator('.template-use').nth(0).click();await expect(page.locator('#description')).toHaveValue('类型：表格，行业：地质，存储信息：井深');
+ await page.locator('#use-template').click();await page.locator('.template-delete').nth(1).click();await expect(page.locator('.template-row')).toHaveCount(1);await expect(page.locator('#template-picker')).toContainText('类型：表格，行业：地质，存储信息：井深');await expect(page.locator('#template-picker')).not.toContainText('类型：LAS');
+ await page.reload();await page.locator('#use-template').click();await expect(page.locator('.template-row')).toHaveCount(1);await expect(page.locator('#template-picker')).toContainText('类型：表格，行业：地质，存储信息：井深');
+ await page.reload();await expect(page.locator('#file-list')).toContainText('点击选择或拖入文件');await expect(page.locator('#description')).toHaveValue('');await expect(page.locator('#history')).toContainText('请填写文件类型');await expect(page.locator('#data-content')).toBeEmpty();
+ await page.locator('#use-template').click();await expect(page.locator('#template-picker')).toBeVisible();await expect(page.locator('.template-row')).toHaveCount(1);await page.locator('.template-use').click();await expect(page.locator('#description')).toHaveValue('类型：表格，行业：地质，存储信息：井深');
+});
 
 test('案例跨任务复用在界面显示并保留当前输入验证',async({page})=>{
  await page.goto('/');
