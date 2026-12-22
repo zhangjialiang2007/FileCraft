@@ -35,15 +35,17 @@
     </section>
     <div id="notice" role="alert"></div>
     <div class="actions">
-      <button id="back" hidden>上一步</button><button id="forward" hidden>下一步</button><button id="process">解析文件</button>
+      <button id="back" hidden>上一步</button><button id="forward" hidden>下一步</button><button id="process">继续分析</button>
     </div>
   </section>
   <aside>
     <h2><span class="spark" aria-hidden="true">✦</span> 解析助手 <small id="mode"></small></h2>
-    <div id="history" role="log" aria-label="历史信息"><p>选择文件后，您可以在这里补充行业、文件用途和字段含义。</p></div>
+    <div id="history" role="log" aria-label="历史信息"><p>请填写文件类型、应用行业和存储信息，如不填写，文件分析员则拒绝分析文件内容！！！</p></div>
     <div class="composer">
-      <textarea id="description" aria-label="与解析助手交互" maxlength="4000" rows="4" placeholder="请输入文件应用行业，存储内容等说明信息，便于文件解析"></textarea>
+      <textarea id="description" aria-label="与解析助手交互" maxlength="4000" rows="4" placeholder="例如：文件类型：CSV，应用行业：石油，存储信息：井轨迹测点，每行一条记录"></textarea>
       <small>Enter 发送 · Shift + Enter 换行</small>
+      <button id="respond" hidden>提交答复</button>
+      <input id="replacement" type="file" aria-label="重新选择原文件" hidden>
     </div>
   </aside>
 </main>

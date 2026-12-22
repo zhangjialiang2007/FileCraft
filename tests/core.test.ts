@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateParser, verifyParser, executeParser, runCode, digest } from '../src/execution.ts';
-import { answerTask, loadTask, newTask, processTask } from '../src/workflow.ts';
+import { answerTask, loadTask, newTask, processTask, parseAnalyzedTask } from '../src/workflow.ts';
 import { summarize } from '../src/contracts.ts';
 
 for (const format of ['json','csv','gltf']) test(`${format} 模板自测与摘要`, async () => {
@@ -41,12 +41,12 @@ test('仅接受一个文件，保留仅解析与同源下载入口',async()=>{
   const file={name:'a.json',text:'{"value":42}'};
   assert.throws(()=>newTask([file,file],false),/一个文件/);
   assert.throws(()=>newTask([],false),/一个文件/);
-  const task=await processTask(newTask([file],false));
+  const task=await parseAnalyzedTask(await processTask(newTask([file],false,'类型：JSON，行业：通用，存储信息：数值')));
   assert.equal(task.status,'success');assert.equal(task.rendering.status,'not_requested');assert.equal(task.datasets[0].status,'success');
   assert.deepEqual((await runCode(task.datasets[0].code!,'{"value":42}')),task.datasets[0].parsed);assert.equal((await loadTask(task.id)).id,task.id);
 });
 test('CSV 仅解析表格，不请求字段映射或生成场景',async()=>{
-  const table=await processTask(newTask([{name:'a.csv',text:'x,y,z\n1,,3'}],true));
+  const table=await parseAnalyzedTask(await processTask(newTask([{name:'a.csv',text:'x,y,z\n1,,3'}],true,'类型：CSV，行业：通用，存储信息：坐标')));
   assert.equal(table.status,'success');assert.equal(table.question,undefined);
   assert.deepEqual(table.datasets[0].parsed?.data,[{x:'1',y:'',z:'3'}]);
   assert.deepEqual(table.datasets[0].parsed?.geometries,[]);

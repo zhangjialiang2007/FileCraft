@@ -1,6 +1,6 @@
 import { createRenderer } from './renderer.mjs';
 const $=id=>document.getElementById(id);
-const incomplete='文件尚未完成解析，请补充信息完成解析工作';
+const incomplete='文件尚未完成解析，请查看右侧消息。';
 const modelMessage='当前文件为模型文件，无需解析，可以直接渲染';
 let file,task,model,renderer,page=0,step=0,reached=0,busy=false,description='',submitted='';
 function element(tag,text,cls){
@@ -13,7 +13,11 @@ function say(text,role){
 async function api(url,body){
   const options=body instanceof FormData?{body}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
   const response=await fetch(url,{method:'POST',...options});const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'请求失败');return data;
+  if(!response.ok){
+    if(['FILE_REQUIRED','FILE_MISMATCH'].includes(data.code))$('replacement').hidden=false;
+    throw new Error(data.error||'请求失败');
+  }
+  return data;
 }
 function ready(){return Boolean(model||task?.datasets[0].parsed);}
 // reached 记录已访问页面。前后切换只改变可见性，不重复解析或重建场景。
@@ -24,13 +28,19 @@ function update(){
   $('back').disabled=busy||step===0;$('forward').disabled=busy||step>=reached;
   $('folder').disabled=$('entry').disabled=busy;
   $('process').hidden=step===2;$('process').disabled=$('files').disabled=$('description').disabled=busy;
-  $('process').textContent=step===1&&ready()?'渲染结果':'解析文件';
+  $('respond').hidden=!(task?.status==='waiting'||failedTask());$('respond').disabled=busy;
+  $('respond').textContent=failedTask()?'补充并重新处理':'继续分析';
+  const approved=task?.status==='analyzed'&&!draft&&!$('description').value.trim();
+  $('process').textContent=approved?'解析文件':step===1&&ready()&&!interactive()?'渲染结果':'继续分析';
+  $('results').querySelector('h1').textContent=task?.phase==='analysis'?'文件分析':'解析结果';
   $('fit').hidden=!renderer;
 }
 function go(to){step=to;reached=Math.max(to,reached);notice();update();}
 $('back').onclick=()=>go(step-1);
 $('forward').onclick=()=>go(step+1);
 function clearResults(){
+  draft='';retryKey=undefined;sessionStorage.removeItem('activeTask');
+  $('replacement').hidden=true;$('replacement').value='';
   renderer?.dispose();renderer=null;task=null;model=null;reached=0;page=0;
   $('datasets').replaceChildren();$('data-view').hidden=true;$('data-content').textContent='';
   $('render-download').hidden=true;$('metrics').textContent='';$('message').textContent='';
@@ -136,60 +146,129 @@ function send(ask=false){
     say('正在回复…');const reply=$('history').lastChild;
     api('/api/chat',{text:chatText}).then(data=>{reply.textContent=data.reply||'助手暂时不可用，仍可继续解析';})
       .catch(error=>{reply.textContent=error.message;});
-  }else if(!file)say('已记录。请选择文件后点击“解析文件”。');
+  }else if(!file)say('已记录。请选择文件后点击“继续分析”。');
   else if(model)say(modelMessage);
   else if(ready())say('已记录。如需应用补充信息，请返回数据源重新解析。');
-  else say('已记录。点击“解析文件”时会一并提交补充信息。');
+  else say('已记录。点击“继续分析”时会一并提交补充信息。');
 }
+$('description').oninput=()=>{if(task?.status==='analyzed')update();};
 $('description').onkeydown=e=>{
-  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(true);}
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  e.preventDefault();
+  if(!interactive())return send(true);
+  const value=e.target.value.trim();
+  if(value){draft=[draft,value].filter(Boolean).join('\n');say(value,'user');e.target.value='';say('已记录，请点击按钮提交。');update();}
 };
+let draft='',retryKey;
+function failedTask(){return task?.status==='failed'||task?.rendering.status==='failed';}
+function interactive(){return task?.status==='waiting'||task?.status==='analyzed'||failedTask();}
+$('respond').onclick=()=>run();
+async function respond(){
+  const value=$('description').value.trim(),text=[draft,value].filter(Boolean).join('\n');
+  const waiting=task.status==='waiting';
+  if(task.status==='analyzed'){
+    const result=await api(`/api/tasks/${task.id}/${text?'answer':'parse'}`,{revision:task.analysis.revision,answer:text});
+    if(value)say(value,'user');$('description').value='';return presentTask(result);
+  }
+  if(!text)return notice('请先输入答复或补充说明');
+  if(!waiting&&retryKey?.description!==text)retryKey={description:text,requestId:crypto.randomUUID()};
+  const body=waiting?{questionId:task.question.id,answer:text}:{...retryKey};
+  const replacement=$('replacement').files[0];
+  if(!waiting&&replacement)body.bytes=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(replacement);
+  });
+  const result=await api(`/api/tasks/${task.id}/${waiting?'answer':'follow-ups'}`,body);
+  if(value)say(value,'user');$('description').value='';presentTask(result);
+}
 import { classify } from './classify.mjs';
 async function parse(){
   if(!file)return notice('请先选择文件');
   if(reached&&step===0&&submitted===description)return go(1);
   if(step===0&&reached&&!confirm('重新解析会覆盖后续结果，是否继续？'))return;
-  const waiting=task?.status==='waiting'?task:null;
-  clearResults();submitted=description;go(1);$('message').textContent='正在识别文件…';
   classification=await classify(file);
+  if(!classification.format&&!description.trim()){
+    const prompt=$('history').firstElementChild.textContent;
+    notice(prompt);$('description').focus();return;
+  }
+  clearResults();submitted=description;go(1);$('message').textContent='正在识别文件…';
   previousCode='';instructions=description;
   model=classification.format;
-  if(!model)say(`文件分类员：${classification.evidence}。`);
   if(model){
     $('datasets').textContent=file.name;$('message').textContent=modelMessage;
-    say(`文件分类员：${classification.evidence}。${modelMessage}`);return;
+    say(`文件分类员：当前文件类型：${model==='three-json'?'Three.js Object 场景':model.toUpperCase()}。${modelMessage}`);return;
   }
-  $('message').textContent='正在解析文件…';
-  if(waiting){
-    task=await api(`/api/tasks/${waiting.id}/answer`,{questionId:waiting.question.id,answer:description});
-  }else{
-    const form=new FormData();form.append('files',file);
-    form.append('options',JSON.stringify({render:true,description}));task=await api('/api/tasks',form);
-  }
+  $('message').textContent='文件分析员正在核对文件与说明…';
+  const form=new FormData();form.append('files',file);
+  form.append('options',JSON.stringify({render:true,description}));
+  const result=await api('/api/tasks',form);
+  // 优先显示内容检测结果，避免将伪装后缀当成实际文件类型。
+  const format=result.datasets[0].format;
+  const label=format==='text'&&/\.txt$/i.test(file.name)?'TXT 文本文件':format==='text'?'文本文件':format.toUpperCase();
+  say(`文件分类员：${format==='unknown'?classification.evidence:`当前文件类型：${label}`}。`);
+  presentTask(await resumeAnalysis(result));
+}
+async function resumeAnalysis(saved){
+  if(saved.status!=='waiting'||saved.question?.stage!=='confirm')return saved;
+  const response=await fetch(`/api/tasks/${saved.id}/resume-analysis`,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questionId:saved.question.id})
+  });
+  if(response.status===404)throw new Error('当前端口仍在运行旧版文件分析服务，请重启 FileCraft 后刷新页面，无需填写分隔符。');
+  if(!response.ok)throw new Error('恢复分析未完成，请稍后刷新页面。');
+  return response.json();
+}
+function presentTask(next){
+  clearResults();task=next;go(1);
+  description=submitted=task.description;
   const [d]=task.datasets;
+  if(interactive())sessionStorage.setItem('activeTask',task.id);
+  if(task.parentTaskId)say(`关联原任务 ${task.parentTaskId}，正在查看新任务 ${task.id}`);
   const row=element('div','','dataset'),info=element('div','','dataset-info');
   info.append(element('strong',d.name));
-  if(d.detection){
-    const details=element('details');details.open=!d.parsed;
+  if(task.analysis&&task.phase==='analysis'){
+    const summary=element('dl','','analysis');
+    const fields={format:'文件类型',industry:'应用行业',storage:'存储信息',content:'具体内容',organization:'组织方式',purpose:'行业用途',plan:'解析计划',output:'输出结构'};
+    for(const [key,label] of Object.entries(fields))summary.append(element('dt',label),element('dd',task.analysis[key]||'待补充'));
+    info.append(summary);
+  }
+  if(d.detection&&task.question?.stage!=='complete'){
+    const details=element('details');details.open=task.status==='failed';
     details.append(element('summary',`识别：${d.format==='unknown'?'未确定':d.format} · 置信度 ${Math.round(d.detection.confidence*100)}%`),element('p',d.detection.evidence.join('；')));
     if(d.detection.preview)details.append(element('pre',d.detection.preview));info.append(details);
   }
   if(d.agent){
     const trace=element('details');trace.append(element('summary','资料、验证与复用记录'));
-    for(const source of d.agent.sources)trace.append(element('p',`${source.id} · ${source.version||source.retrievedAt||'未标版本'} · ${source.summary}`));
+    for(const source of d.agent.sources){
+      if(source.id==='filecraft:unknown'){
+        trace.append(element('p','当时未能确定解析方式。这条记录不代表文件类型限制。'));
+      }else trace.append(element('p',`${source.id} · ${source.version||source.retrievedAt||'未标版本'} · ${source.summary}`));
+    }
     if(d.agent.planDigest)trace.append(element('p',`计划摘要 ${d.agent.planDigest.slice(0,16)}`));
     if(d.agent.caseMatch)trace.append(element('p',d.agent.caseMatch));
     if(d.agent.caseId)trace.append(element('p',`案例 ${d.agent.caseId.slice(0,16)}`));
-    for(const repair of d.agent.repairs)trace.append(element('p',`第 ${repair.attempt} 轮 · ${repair.diagnostic} · ${repair.passed?'验证通过':'未通过'}`));
+    for(const repair of d.agent.repairs){
+      const diagnostic=repair.diagnostic==='invalid_plan_or_input'?'解析方案或输入未通过校验':repair.diagnostic;
+      trace.append(element('p',`${repair.attempt?`第 ${repair.attempt} 次修订`:'首次验证'} · ${diagnostic} · ${repair.passed?'验证通过':'未通过'}`));
+    }
     if(d.agent.verification)trace.append(element('p',d.agent.verification.join('；')));
     if(d.agent.storageDiagnostic)trace.append(element('p',d.agent.storageDiagnostic));
     info.append(trace);
   }
   row.append(info);$('datasets').append(row);
+  if(task.status==='analyzed'){
+    const notes=task.analysis.uncertainty;
+    if(notes.length)info.append(element('p',`分析提示：${notes.join('；')}`));
+    $('message').textContent='分析已结束，可点击“解析文件”。';
+    say(`文件分析员：${notes.length?'部分信息未确定，不影响交接。':'分析已完成。'}点击“解析文件”交给文件解析员，或输入补充说明后继续分析。`);
+    return;
+  }
   if(!d.parsed){
-    $('message').textContent=incomplete;
+    $('message').textContent=task.question?'请在右侧补充说明后点击“继续分析”。':incomplete;
     const reason=task.question?.text||d.diagnostic||incomplete;
-    info.append(element('p',reason));say(reason+'\n如为分隔表，可说明分隔符后继续解析。');return;
+    info.append(element('p',reason));
+    if(task.question)say(reason);
+    else if(task.phase==='analysis')say(`文件分析员 · ${reason}，尚未进入解析阶段。`);
+    else say(`文件解析员 · 处理失败，${reason}\n未交付解析代码。`);
+    return;
   }
   const link=element('a','解析代码');link.href=`/api/tasks/${task.id}/datasets/${d.id}/code`;link.download='parse.mjs';row.append(link);
   $('message').textContent=d.parsed.warnings.join('；');showData();
@@ -233,7 +312,7 @@ async function renderModel(mode){
       stage='首帧验证';
       const result=candidate.verify();
       const colored=classification.format==='obj'||classification.format==='fbx';
-      const expectedColor=colored&&mode!=='wire';
+      const expectedColor=colored&&result?.expectsPrimaryColor&&mode!=='wire';
       if(!result?.vertices||result.status==='failed'||result.visiblePixels===0)throw Error('未检测到可见图元');
       if(expectedColor&&!result.redPixels&&!result.greenPixels&&!result.bluePixels)throw Error('模型包含材质颜色，但实际画面没有检测到对应颜色');
       // 候选画布保持隐藏，验证通过才交给展示页。
@@ -270,11 +349,16 @@ async function render(mode){
   if(!result)return;
   lastRenderError='';
   $('scene').style.visibility='visible';window.filecraftMetrics=result;
-  $('scene-state').textContent='';$('metrics').textContent=`${result.vertices.toLocaleString()} 顶点 · 首帧 ${result.firstFrameMs.toFixed(1)} ms · 拖动旋转，滚轮缩放`;
+  const count=result.modelVertices??result.vertices;
+  const overlay=count===result.vertices?'':` · 含线框绘制 ${result.vertices.toLocaleString()} 顶点`;
+  $('scene-state').textContent='';$('metrics').textContent=`${count.toLocaleString()} 顶点${overlay} · 首帧 ${result.firstFrameMs.toFixed(1)} ms · 拖动旋转，滚轮缩放`;
+  if(model&&result.textureCount&&!renderer?.diagnose)say(`当前场景有 ${result.textureCount} 张可用基础色贴图。`);
   if(!model){
     const status=await api(`/api/tasks/${task.id}/render-check`,{...result,digest:task.rendering.digest});
     $('render-download').href=`/api/tasks/${task.id}/render-code`;
     $('render-download').hidden=!['success','partial'].includes(status.status);
+    task.rendering=status;
+    if(status.status==='failed')throw new Error(status.diagnostic||'渲染验证失败');
     notice(status.diagnostic);
   }
 }
@@ -284,10 +368,20 @@ async function run(mode){
   if(busy)return;
   busy=true;notice();update();
   try{
+    if(interactive())return await respond();
     if(mode||step===1&&ready())await render(mode);else{send();await parse();}
   }catch(error){
     if(step===1)$('message').textContent=incomplete;
     if(step===2){
+      if(!model&&task?.rendering.status==='pending'){
+        try{task.rendering=await api(`/api/tasks/${task.id}/render-check`,{digest:task.rendering.digest,clientFailure:error.message.slice(0,500)});}
+        catch(reportError){say(reportError.message);}
+      }
+      if(failedTask()){
+        sessionStorage.setItem('activeTask',task.id);
+        $('render-download').hidden=true;
+        say('渲染失败，解析数据和解析代码已保留。请补充坐标或场景说明后重新处理。');
+      }
       $('scene-state').textContent=model?'渲染失败。'+recovery:'渲染未完成';
       renderer?.dispose();renderer=null;reached=1;
       lastRenderError=error.message;delete window.filecraftMetrics;$('metrics').textContent='';
@@ -295,16 +389,11 @@ async function run(mode){
     notice(error.message);say(error.message+(model?'\n'+recovery:''));
   }finally{busy=false;update();}
 }
+import {renderResult} from './result-view.mjs';
 function showData(){
-  const data=task.datasets[0].parsed.data;
-  const rows=Array.isArray(data)?data:data&&typeof data==='object'?Object.entries(data).map(([key,value])=>({key,value})):[data];
-  const pages=Math.max(1,Math.ceil(rows.length/30));$('data-view').hidden=false;$('pages').hidden=pages===1;
-  $('page-label').textContent=`${page+1} / ${pages}`;
-  const content=JSON.stringify(rows.slice(page*30,page*30+30),null,2);
-  $('data-content').textContent=content.length>60000?content.slice(0,60000)+'\n… 下载完整解析数据查看':content;
-  $('previous').disabled=page===0;$('next').disabled=page===pages-1;
+  $('data-view').hidden=false;$('pages').hidden=true;
+  renderResult($('data-content'),task.datasets[0]);
 }
-$('previous').onclick=()=>{page--;showData();};$('next').onclick=()=>{page++;showData();};
 $('json-download').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(task.datasets[0].parsed,null,2)],{type:'application/json'}));
   const a=element('a');a.href=url;a.download=`${file.name}.parsed.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -312,4 +401,20 @@ $('json-download').onclick=()=>{
 $('fit').onclick=()=>renderer?.fit();
 $('scene').onclick=e=>{const hit=renderer?.pick(e.offsetX,e.offsetY);if(hit)notice(`${file.name} · 源坐标：${hit.source.join(', ')}`);};
 window.addEventListener('beforeunload',()=>renderer?.dispose());
-update();
+async function restoreTask(){
+  const id=sessionStorage.getItem('activeTask');
+  if(!id||!/^[a-f0-9-]{36}$/.test(id))return;
+  busy=true;update();
+  try{
+    const response=await fetch(`/api/tasks/${id}`);
+    if(!response.ok)throw new Error('无法恢复任务，请重新选择文件');
+    const saved=await resumeAnalysis(await response.json()),original=saved.files[0];
+    const bytes=original?.bytes?Uint8Array.from(atob(original.bytes),c=>c.charCodeAt(0)):original?.text;
+    file=bytes===undefined?null:new File([bytes],original.name,{type:original.mimeType});
+    $('file-list').textContent=saved.datasets[0].name;
+    for(const item of saved.analysis?.history||[]){say(item.text);say(item.answer,'user');}
+    presentTask(saved);
+  }catch(error){notice(error.message);}
+  finally{busy=false;update();}
+}
+update();restoreTask();

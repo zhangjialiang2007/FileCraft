@@ -8,7 +8,8 @@ const originalData = process.env.FILECRAFT_DATA;
 const root = await mkdtemp(path.join(os.tmpdir(), 'filecraft-cases-'));
 process.env.FILECRAFT_DATA = root;
 const cases = await import('../src/parser-cases.ts');
-const { newTask, processTask, loadTask } = await import('../src/workflow.ts');
+const { newTask, processTask: analyze, parseAnalyzedTask, loadTask } = await import('../src/workflow.ts');
+const processTask=async(task:ReturnType<typeof newTask>)=>parseAnalyzedTask(await analyze({...task,description:'类型：CSV，行业：通用，存储信息：数据表'}));
 const plan = { version: 1 as const, format: 'csv' as const, delimiter: ',' };
 const sample = 'name,value\nitem,42';
 

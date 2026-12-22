@@ -33,6 +33,9 @@ button:disabled{cursor:not-allowed;color:#97a3ba;opacity:.65}
 .panel,#viewport{flex:1;overflow:auto;border:1px solid #e1e7f1;border-radius:15px;background:white;padding:24px;overflow-wrap:anywhere}
 .dataset,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dataset-info,.tools h1{flex:1;min-width:0}
+.analysis{display:grid;grid-template-columns:6em 1fr;margin:16px 0;font-size:14px;line-height:1.6}
+.analysis dt,.analysis dd{margin:0;padding:9px;border-bottom:1px solid #e1e7f1}
+.analysis dt{background:#f6f8fc;color:#405675;font-weight:600}
 details{color:#637590;font-size:13px}summary{cursor:pointer}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#405675;background:#f6f8fc;border-radius:10px;padding:16px;font:13px/1.7 Consolas,monospace}
 #message:not(:empty){margin:9vh auto;text-align:center;color:#526887}

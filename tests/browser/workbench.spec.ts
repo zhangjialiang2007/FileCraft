@@ -2,9 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test('案例跨任务复用在界面显示并保留当前输入验证',async({page})=>{
  await page.goto('/');
- const data={files:[{name:'seed.txt',text:'a^b\n1^2'}],render:false,description:'分隔符为^'};
- const seeded=await (await page.request.post('/api/tasks',{data})).json();expect(seeded.datasets[0].agent.caseId).toBeTruthy();
+ const data={files:[{name:'seed.txt',text:'a^b\n1^2'}],render:false,description:'类型：表格，行业：通用，存储信息：记录，分隔符为^'};
+ const analysis=await (await page.request.post('/api/tasks',{data})).json();
+ const seeded=await (await page.request.post(`/api/tasks/${analysis.id}/parse`)).json();expect(seeded.datasets[0].agent.caseId).toBeTruthy();
  await page.locator('#files').setInputFiles({name:'reuse.txt',mimeType:'text/plain',buffer:Buffer.from('a^b\n3^4')});
+ await page.locator('#description').fill(data.description);await page.locator('#process').click();
  await page.locator('#process').click();await expect(page.locator('#data-content')).toContainText('3');
  await expect(page.locator('#datasets')).toContainText('当前输入隔离复验通过');
  await page.getByText('资料、验证与复用记录',{exact:true}).click();await expect(page.locator('#datasets')).toContainText('公开入口 v1 契约通过');
@@ -20,7 +22,8 @@ test('单文件网格、下载与重复加载基线',async({page},testInfo)=>{
    await page.locator('#back').click();await page.locator('#back').click();
    await page.locator('#description').fill(`第 ${i} 次更新`);page.once('dialog',dialog=>dialog.accept());
   }
-  await page.getByRole('button',{name:'解析文件'}).click();
+  if(!i)await page.locator('#description').fill('类型：JSON，行业：建筑，存储信息：网格');
+  await page.locator('#process').click();await page.getByRole('button',{name:'解析文件'}).click();
   await expect(page.locator('#data-content')).toBeVisible();await expect(page.locator('#preview')).toBeHidden();
   await page.getByRole('button',{name:'渲染结果'}).click();await requestFinished;
   await expect(page.locator('#render-download')).toBeVisible();await expect(page.locator('#results')).toBeHidden();
@@ -51,13 +54,11 @@ test('拒绝拖入或提交两个文件',async({page})=>{
  expect((await page.request.post('/api/tasks',{data:{files:[file,file],render:false}})).status()).toBe(400);
 });
 
-test('首屏、补充信息继续解析、取消覆盖与导航',async({page})=>{
+test('首屏、自动识别特殊分隔符、取消覆盖与导航',async({page})=>{
  await page.goto('/');await expect(page.locator('button:visible')).toHaveCount(1);
  const files=page.locator('#files'),action=page.locator('#process');
- await files.setInputFiles({name:'table.txt',mimeType:'text/plain',buffer:Buffer.from('name~height\na~3\nb~4')});await action.click();
- await expect(page.locator('#message')).toContainText('文件尚未完成解析');
- await page.locator('#description').fill('分隔符为~');await page.locator('#description').press('Enter');
- await expect(page.locator('#history')).toContainText('分隔符为~');await action.click();
+ await files.setInputFiles({name:'table.txt',mimeType:'text/plain',buffer:Buffer.from('name~height\na~3\nb~4')});await page.locator('#description').fill('类型：表格，行业：通用，存储信息：高度');await action.click();await action.click();
+ await expect(page.locator('#respond')).toBeHidden();
  await expect(page.locator('#data-content')).toContainText('height');await expect(action).toHaveText('渲染结果');
  await page.locator('#back').click();page.once('dialog',d=>d.dismiss());
  await files.setInputFiles({name:'new.json',mimeType:'application/json',buffer:Buffer.from('{}')});
@@ -229,7 +230,10 @@ test('对话重写场景代码后重新编译并改变实际像素',async({page}
 });
 
 test('任意二进制 MIME 上传保留字节并按 PNG 签名分析',async({page})=>{
- await page.goto('/');await page.locator('#files').setInputFiles({name:'wrong.csv',mimeType:'text/csv',buffer:Buffer.from([0x89,0x50,0x4e,0x47,13,10,26,10,0,255,32])});await page.locator('#process').click();await expect(page.locator('.dataset')).toHaveCount(1);await expect(page.locator('.dataset-info')).toContainText('png');await expect(page.locator('.dataset-info')).toContainText('冲突');await expect(page.locator('.dataset')).toContainText('已分析为 png');
+ await page.goto('/');await page.locator('#files').setInputFiles({name:'wrong.csv',mimeType:'text/csv',buffer:Buffer.from([0x89,0x50,0x4e,0x47,13,10,26,10,0,255,32])});await page.locator('#description').fill('类型：PNG，行业：摄影，存储信息：二进制');await page.locator('#process').click();await expect(page.locator('.dataset')).toHaveCount(1);await expect(page.locator('.dataset-info')).toContainText('png');await expect(page.locator('.dataset-info')).toContainText('冲突');
+ await expect(page.locator('#history')).toContainText('当前文件类型：PNG');
+ await expect(page.locator('#process')).toHaveText('解析文件');await page.locator('#process').click();
+ await expect(page.locator('.dataset')).toContainText('已分析为 png');
 });
 
 test('下载关闭与跨站请求拒绝',async({request})=>{

@@ -13,7 +13,38 @@ export function parse(text, options = {}) {
     if (mode === 'lines' && clean.length % 2) throw new Error('独立线段顶点数量须为偶数');
     if (clean.length) geometries.push({ mode, positions: clean, ...(color ? { color } : {}) });
   };
-  if (options.format === 'csv') {
+  if (options.format === 'text') {
+    // 只在记录结构稳定时拆列，无法判断的内容按原文展示。
+    const lines = text.split(/\r\n?|\n/).map(s => s.trim()).filter(s => s && !/^(?:#|\/\/|!)/.test(s));
+    const separators = [...',;|，；~^:@#%$!&*+=?/'].filter(c => lines[0]?.includes(c) && lines[1]?.includes(c));
+    if (separators.length > 1) {
+      warnings.push('存在多种可能的记录结构，无法可靠拆列，已保留原文。');
+      return { version: 1, data: text, geometries, coordinates, warnings };
+    }
+    const sep = separators.find(c => ',;|，；~^'.includes(c));
+    const split = line => sep ? line.split(sep).map(s => s.trim()) : line.split(/\s+/);
+    const first = lines.length ? split(lines[0]) : [];
+    const numeric = s => /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s);
+    const second = lines.length > 1 ? split(lines[1]) : [];
+    const table = first.length >= 2 && first.length <= 256 && second.length && !text.includes('"') &&
+      (sep || first.some(numeric) || second.some(numeric));
+    data = text;
+    if (table) {
+      // 数字、科学计数法及混合数据行均不能因含字母而被当成表头。
+      const header = first.every(s => /\p{L}/u.test(s) && !numeric(s)) && new Set(first).size === first.length && second.some(numeric);
+      const keys = header ? first : first.map((_, i) => `列${i + 1}`);
+      const rows = [];
+      for (let i = header ? 1 : 0; i < lines.length; i++) {
+        const cells = split(lines[i]);
+        if (cells.length !== keys.length) {
+          warnings.push(`第 ${i + 1} 条记录列数不一致，无法可靠拆列，已保留原文。`);
+          break;
+        }
+        rows.push(Object.fromEntries(keys.map((key, j) => [key, cells[j]])));
+      }
+      if (!warnings.length) data = rows;
+    } else warnings.push('未识别出稳定的记录结构，已保留原文。');
+  } else if (options.format === 'csv') {
     // 状态机兼容引号、双引号转义及字段内换行。
     const rows = []; let row = [], field = '', quoted = false;
     for (let i = 0; i < text.length; i++) {

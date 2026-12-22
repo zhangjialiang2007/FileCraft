@@ -6,6 +6,7 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
   scene.background=new Color(0x090e16);
   const meshes=[],resources=new Set(),maps=new Set();
   let vertices=0,meshVertices=0,missingUV=0,materialCount=0,vertexColorCount=0;
+  let expectsPrimaryColor=false;
   root.traverseVisible(node=>{
     if(!node.geometry)return;
     resources.add(node.geometry);
@@ -20,6 +21,10 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
     const original=node.material;
     const slots=[original].flat().map(material=>{
       materialCount++;
+      if(material.color&&!material.map&&!material.vertexColors){
+        const [dominant,next]=material.color.toArray().sort((a,b)=>b-a);
+        expectsPrimaryColor ||= dominant>.25&&dominant>next*3;
+      }
       if(material.vertexColors&&node.geometry.hasAttribute('color'))vertexColorCount++;
       const map=material.map,uv=node.geometry.getAttribute(map?.channel?`uv${map.channel}`:'uv');
       if(map&&uv)maps.add(map);
@@ -90,7 +95,7 @@ export function renderScene(canvas,status,mode,started,root,json,scene,camera,vi
       if(b>90&&b>r*1.35&&b>g*1.35)bluePixels++;
     }
     if(!visiblePixels||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw new Error('未检测到可见图元或 WebGL 上下文异常');
-    return {status:'success',mode,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,redPixels,greenPixels,bluePixels,firstFrameMs:performance.now()-start,textureCount:maps.size,materialCount,vertexColorCount,missingUV};
+    return {status:'success',mode,expectsPrimaryColor,modelVertices:vertices,vertices:mode==='wire'?vertices+meshVertices:vertices,visiblePixels,redPixels,greenPixels,bluePixels,firstFrameMs:performance.now()-start,textureCount:maps.size,materialCount,vertexColorCount,missingUV};
   }
   const observer=new ResizeObserver(resize);
   const lost=()=>status?.({status:'failed',diagnostic:'WebGL 上下文丢失，等待恢复'});

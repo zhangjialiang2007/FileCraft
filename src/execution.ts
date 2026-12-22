@@ -28,10 +28,11 @@ export function runCode(code: string, text: string, timeout = 3000): Promise<unk
   });
 }
 const samples: Record<string, string> = {
+  text: '0  0\t0\r\n10.5\t-1  2e3',
   json: '{"lines":[[[0,1,2],[3,4,5]]]}',
   gltf: '{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"nodes":[]}'
 };
-export async function verifyParser(format: string, candidate?: string, delimiter=',') {
+export async function verifyParser(format: string, candidate?: string, delimiter=',', retry = true) {
   let code = candidate ?? generateParser(format, delimiter);
   const sample = format === 'csv' ? `name${delimiter}value\nitem${delimiter}42` : samples[format];
   if (sample === undefined) throw new Error('没有匹配的代码生成能力');
@@ -40,13 +41,21 @@ export async function verifyParser(format: string, candidate?: string, delimiter
     try {
       const result = await runCode(code, sample);
       validateParsed(result);
+      if(format==='text'&&JSON.stringify(result.data)!==JSON.stringify([{'列1':'0','列2':'0','列3':'0'},{'列1':'10.5','列2':'-1','列3':'2e3'}]))throw new Error('无表头文本样本内容不匹配');
       if(format==='csv'&&JSON.stringify(result.data)!==JSON.stringify([{name:'item',value:'42'}]))throw new Error('表格样本内容不匹配');
+      if(!retry && format==='csv'){
+        const boundary=['depth(m)','name'].join(delimiter)+'\n'+['0',`"A${delimiter}B"`].join(delimiter)+'\n'+['-1.5','C'].join(delimiter);
+        const checked=await runCode(code,boundary);
+        validateParsed(checked);
+        if(JSON.stringify(checked.data)!==JSON.stringify([{'depth(m)':'0',name:`A${delimiter}B`},{'depth(m)':'-1.5',name:'C'}]))throw new Error('样本字段、单位或行数不匹配');
+      }
       const expected=format==='json'?[[0,1,2],[3,4,5]]:[];
       if(JSON.stringify(result.geometries.flatMap(g=>g.positions))!==JSON.stringify(expected))throw new Error('样本坐标或轴顺序不匹配');
       return { code, digest: digest(code), tests: ['格式样本通过', '公开入口 v1 契约通过', '受限子进程通过', ...repairs] };
     } catch (error) {
       if (attempt === 1) throw new Error(`自测及一次修复仍失败：${error instanceof Error ? error.message : '未知错误'}`);
-      // 仅允许从受信生成器重新生成，不执行模型返回的任意修复代码。
+      // 新路径由外层统一计数，禁止内层自行生成第二版。
+      if (!retry) throw error;
       repairs.push('候选自测失败，已从受信模板重新生成并复测');
       code = generateParser(format, delimiter);
     }

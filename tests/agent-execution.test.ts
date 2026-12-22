@@ -42,3 +42,14 @@ test('安全拒绝立即终止，未验证候选不会交付', async () => {
   }), /Access/);
   assert.equal(revisions, 0);
 });
+
+const analysis={format:'csv',organization:'行记录',purpose:'测量'};
+for(const message of ['样本字段错误','表头错误','SyntaxError','代码执行超时','内存预算','Access denied'])test(`非模型共享预算 ${message}`,async()=>{
+ const record=trace();let checks=0;
+ await assert.rejects(executePlan({version:1,format:'csv'},'',record,{
+  analysis,verify:async()=>{checks++;throw new Error(checks===1?message:'样本逻辑错误');},
+  revise:async()=>({version:1,format:'csv'})
+ }));
+ assert.equal(checks,/超时|内存|Access/.test(message)?1:2);
+ assert.equal(record.repairs.length,checks);
+});

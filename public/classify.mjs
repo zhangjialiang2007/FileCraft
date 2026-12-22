@@ -4,7 +4,8 @@ export async function classify(file){
   const decode=(start=0,end=size)=>new TextDecoder().decode(new Uint8Array(bytes,start,end-start));
   const head=decode(0,Math.min(size,65536));
   const result=(format,evidence)=>({format,evidence});
-  const unknown=result(null,'未匹配受支持的模型签名和结构，按通用文件继续识别');
+  const ext=file.name?.match(/\.([a-z0-9]{1,12})$/i)?.[1].toUpperCase();
+  const unknown=result(null,`当前文件类型：${ext?`${ext}（按扩展名识别）`:head.includes('\0')?'二进制文件':'通用文本文件'}`);
   // 仅保留生成代码需要的结构信息，图片、URI、节点名留在浏览器。
   function scene(format,data){
     if(data?.asset?.version!=='2.0'||!['nodes','meshes','scenes'].some(k=>Array.isArray(data[k])&&data[k].length))return unknown;
@@ -44,7 +45,7 @@ export async function classify(file){
         }
         if(meshes)return {format:'three-json',features:{meshes,images:Array.isArray(data.images)?data.images.length:0},evidence:'Three.js Object 元数据、对象层级及网格几何引用匹配'};
       }
-      return result(null,'普通 JSON，未发现受支持的模型场景结构');
+      return result(null,'当前文件类型：JSON（结构化数据）');
     }catch{return unknown;}
   }
   if(/^FBXHeaderExtension:\s*\{/m.test(text)&&/FBXVersion:\s*\d{4}/.test(text)&&/^Objects:\s*\{/m.test(text))return result('fbx','FBX 文本头、版本和对象段匹配');

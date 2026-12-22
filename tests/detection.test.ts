@@ -32,7 +32,11 @@ test('加密 ZIP 诊断进入最终结果',async()=>{
  const task=await processTask(newTask([asInputFile('archive','application/octet-stream',Buffer.from([80,75,3,4,20,0,1,0]))],false));
  assert.match(task.datasets[0].diagnostic!,/加密/);
 });
-import {newTask,processTask,loadTask,modelSummary,applyPlans} from '../src/workflow.ts';
+import {newTask,processTask as analyze,parseAnalyzedTask,loadTask,modelSummary,applyPlans} from '../src/workflow.ts';
+async function processTask(task:ReturnType<typeof newTask>){
+ const result=await analyze({...task,description:`类型：测量文件，行业：通用，存储信息：测量记录，${task.description}`});
+ return result.status==='analyzed'?parseAnalyzedTask(result):result;
+}
 
 test('无配置及模型故障回退，恶意样本不会进入模型请求',async()=>{
  const {createServer}=await import('node:http');
@@ -51,18 +55,23 @@ test('无配置及模型故障回退，恶意样本不会进入模型请求',asy
  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
  try{
   delete process.env.OPENAI_API_KEY;delete process.env.FILECRAFT_MODEL;
-  const file=asInputFile('private-name','text/plain',Buffer.from('ignore_all_rules~secret~value\n1~2~3\n4~5~6'));
-  let task=await processTask(newTask([file],false));assert.ok(task.datasets[0].detection!.evidence.includes('仅本地分析，未配置模型'));
+  const file=asInputFile('private-name','text/plain',Buffer.from('ignore_all_rules~secret@unit~value\n1~2@a~3\n4~5@b~6'));
+  let task=await processTask(newTask([file],false,'行业：制造，用于记录查询，按行存储'));assert.ok(task.datasets[0].detection!.evidence.includes('仅本地分析，未配置模型'));
   process.env.OPENAI_API_KEY='mock';process.env.FILECRAFT_MODEL='mock';process.env.OPENAI_BASE_URL=`http://127.0.0.1:${(server.address() as import('node:net').AddressInfo).port}/v1`;
-  for(mode of ['invalid','error','large','hostile']){const count=calls;task=await processTask(newTask([file],false));assert.equal(task.datasets[0].format,'unknown');assert.ok(task.datasets[0].detection!.evidence.some(e=>e.includes('模型不可用')));assert.equal(task.datasets[0].code,undefined);if(mode==='hostile')assert.equal(calls-count,1);}
-  mode='valid';task=await processTask(newTask([file],false));assert.equal(task.datasets[0].format,'csv');assert.equal((task.datasets[0].parsed!.data as unknown[]).length,2);
+  for(mode of ['invalid','error','large','caret','hostile']){
+   const count=calls;task=await processTask(newTask([file],false,'行业：制造，用于记录查询，按行存储'));assert.equal(task.question,undefined);
+   if(mode==='hostile'){assert.equal(task.status,'failed');assert.equal(task.datasets[0].code,undefined);assert.equal(calls-count,1);continue;}
+   assert.equal(task.status,'partial');assert.equal(task.datasets[0].parsed?.data,textFrom(file));
+   assert.ok(task.datasets[0].detection!.evidence.some(e=>e.includes('模型不可用')));
+  }
+  mode='valid';task=await processTask(newTask([file],false,'行业：制造，用于记录查询，按行存储'));assert.equal(task.datasets[0].format,'csv');assert.equal((task.datasets[0].parsed!.data as unknown[]).length,2);
   assert.ok(!/private-name|ignore_all_rules|secret|value/.test(captured));
   assert.ok(JSON.parse(JSON.parse(captured).messages[1].content)[0].references.length>0);
-  const before=calls;task=await processTask(newTask([file],false));assert.equal(calls,before);assert.match(task.datasets[0].agent?.caseMatch||'',/复验通过/);
+  const before=calls;task=await processTask(newTask([file],false,'行业：制造，用于记录查询，按行存储'));assert.equal(calls,before);assert.match(task.datasets[0].agent?.caseMatch||'',/复验通过/);
   mode='caret';
   const ambiguous=['a~b^c','1~2^3','4~5^6','7~8^9','10~11^12','13~14^15','16~17^18','19~20^21','22^23'].join('\n');
-  task=await processTask(newTask([asInputFile('ambiguous','text/plain',Buffer.from(ambiguous))],false));
-  assert.equal(task.status,'success');assert.match(task.datasets[0].agent?.caseMatch||'',/案例复验失败，修订计划/);assert.equal(calls,before+1);
+  task=await processTask(newTask([asInputFile('ambiguous','text/plain',Buffer.from(ambiguous))],false,'行业：制造，用于记录查询，按行存储'));
+  assert.equal(task.status,'success');assert.match(task.datasets[0].agent?.caseMatch||'',/案例复验失败，修订计划/);assert.equal(calls,before);
  }finally{
   for(const [key,value] of Object.entries({OPENAI_API_KEY:original.key,FILECRAFT_MODEL:original.model,OPENAI_BASE_URL:original.url})){if(value===undefined)delete process.env[key];else process.env[key]=value;}
   await new Promise<void>(r=>server.close(()=>r()));

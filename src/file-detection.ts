@@ -12,7 +12,7 @@ export function textFrom(f:InputFile){
 export function matchesTable(text:string,sep:string){
   if(!/^[\t,;|~^:@#%$!&*+=?/]$/.test(sep))return false;
   const lines=text.split(/\r?\n/,9).filter(Boolean), fields=lines[0]?.split(sep)??[];
-  return lines.length>=2&&fields.length>=2&&fields.length<=256&&fields.every(h=>h.trim())&&fields.some(h=>/\p{L}/u.test(h))&&lines.slice(1,8).every(l=>l.split(sep).length===fields.length);
+  return lines.length>=2&&fields.length>=2&&fields.length<=256&&fields.every(h=>h.trim())&&fields.some(h=>/\p{L}/u.test(h)&&!Number.isFinite(Number(h)))&&lines.slice(1,8).every(l=>l.split(sep).length===fields.length);
 }
 const signatures: [string,string][]=[['676c5446','glb'],['504b0304','zip'],['504b0506','zip'],['89504e470d0a1a0a','png'],['7f454c46','elf'],['255044462d','pdf'],['ffd8ff','jpg']];
 export function inspectFile(file:InputFile):Detection{
@@ -51,8 +51,12 @@ export function inspectFile(file:InputFile):Detection{
     }else if(/^ISO-10303-21;/.test(value))format=value.includes('FILE_SCHEMA')&&value.includes('IFC')?'ifc':'step';
     else if(/^ply\r?\n/.test(value))format='ply';
     else {
-      delimiter=[',','\t',';','|'].find(s=>matchesTable(text,s));
-      if(!delimiter&&(ext==='csv'||mime==='text/csv')&&lines[0]?.includes(','))delimiter=',';
+      // 不将无表头数值记录（包括科学计数法）当作 CSV 字段名。
+      const numericFirst=lines[0]?.trim().split(/[,;|，；\s]+/).every(v=>v!==''&&Number.isFinite(Number(v)));
+      if(!numericFirst){
+        delimiter=[',','\t',';','|'].find(s=>matchesTable(text,s));
+        if(!delimiter&&(ext==='csv'||mime==='text/csv')&&lines[0]?.includes(','))delimiter=',';
+      }
       if(delimiter){format='csv';evidence.push(`分隔符 ${JSON.stringify(delimiter)}`);}
     }
     if(format!=='unknown')evidence.push(`结构匹配 ${format}，待完整解析校验`);

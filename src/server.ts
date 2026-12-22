@@ -5,10 +5,11 @@ import { writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { pidFile } from './service-control.ts';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chat, newTask, processTask, loadTask, answerTask, saveTask } from './workflow.ts';
+import { chat, newTask, processTask, parseAnalyzedTask, loadTask, answerTask, saveTask } from './workflow.ts';
 import { digest } from './execution.ts';
 import { validateRendering } from './render-validation.ts';
 import { asInputFile } from './file-detection.ts';
+import { followUpTask } from './follow-ups.ts';
 import { resourcePlan, downloadResource, resourceFile, archiveResources } from './render-resources.ts';
 
 export const app = express();
@@ -63,24 +64,67 @@ app.post('/api/tasks', async (req, res) => {
   res.json(task);
 });
 app.get('/api/tasks/:id', async (req, res) => { res.json(await loadTask(req.params.id)); });
+app.post('/api/tasks/:id/resume-analysis',async(req,res)=>{
+ const id=req.params.id;
+ if(locks.has(id)){res.status(409).json({error:'任务正在处理'});return;}
+ locks.add(id);
+ try{
+  const task=await loadTask(id);
+  if(task.status==='waiting'&&task.question?.stage==='confirm'&&task.analysis&&task.question.id===req.body?.questionId){
+   delete task.question;
+   task.analysis.revision++;
+   task.phase='analysis';task.status='pending';
+   res.json(await processTask(task));return;
+  }
+  res.json(task);
+ }finally{locks.delete(id);}
+});
+app.post('/api/tasks/:id/parse', async (req,res)=>{
+ if(locks.has(req.params.id)){res.status(409).json({error:'任务正在处理'});return;}
+ locks.add(req.params.id);
+ try{
+  const current=await loadTask(req.params.id);
+  if(req.body?.revision!==undefined&&req.body.revision!==current.analysis?.revision)throw new Error('分析结论已更新，请刷新后确认');
+  const task=await parseAnalyzedTask(current);
+  if(task.rendering.status==='pending'){task.rendering.digest=rendererDigest;await saveTask(task);}
+  res.json(task);
+ }catch(error){res.status(409).json({error:error instanceof Error?error.message:'分析结论已变化'});}
+ finally{locks.delete(req.params.id);}
+});
+app.post('/api/tasks/:id/follow-ups', async (req, res) => {
+  const { description, requestId, bytes } = req.body || {};
+  if (typeof description !== 'string' || !description.trim() || description.length > 4000 || typeof requestId !== 'string' || !requestId.trim() || requestId.length > 200 || (bytes !== undefined && typeof bytes !== 'string')) { res.status(400).json({ error: '请提交补充说明、请求标识及可选 base64 文件' }); return; }
+  const task = await followUpTask(await loadTask(req.params.id), description, requestId, bytes);
+  if (task.rendering.status === 'pending' && task.status !== 'waiting') { task.rendering.digest = rendererDigest; await saveTask(task); }
+  res.json(task);
+});
 app.post('/api/tasks/:id/answer', async (req, res) => {
   if (locks.has(req.params.id)) { res.status(409).json({ error: '任务正在处理' }); return; }
   locks.add(req.params.id);
   try {
     if (typeof req.body.answer !== 'string' || req.body.answer.length > 4000) { res.status(400).json({ error: '答复无效' }); return; }
-    const task = await answerTask(await loadTask(req.params.id), req.body.questionId, req.body.answer);
+    const current = await loadTask(req.params.id);
+    const correction=current.status==='analyzed'&&current.analysis&&req.body.revision===current.analysis.revision&&req.body.questionId===undefined;
+    if (!correction && (current.status !== 'waiting' || !current.question || current.question.id !== req.body.questionId || current.question.answer !== undefined || (current.analysis ? current.question.revision !== current.analysis.revision : current.answer !== undefined))) { res.status(409).json({ error: '问题已过期或已答复' }); return; }
+    const task = await answerTask(current, req.body.questionId, req.body.answer);
     if (task.rendering.status === 'pending') { task.rendering.digest = rendererDigest; await saveTask(task); }
     res.json(task);
   } finally { locks.delete(req.params.id); }
 });
 app.get('/api/tasks/:id/datasets/:dataset/code', async (req, res) => {
   const task = await loadTask(req.params.id), dataset = task.datasets.find(d => d.id === req.params.dataset);
-  if (!dataset?.code || !dataset.digest || !['success','partial'].includes(dataset.status)) { res.status(404).json({ error: '无已验证代码' }); return; }
+  if (!dataset?.code || !dataset.digest || digest(dataset.code) !== dataset.digest || !['success','partial'].includes(dataset.status)) { res.status(404).json({ error: '无已验证代码' }); return; }
   res.setHeader('Content-Disposition', 'attachment; filename="parse.mjs"');res.type('application/javascript').send(dataset.code);
 });
 app.post('/api/tasks/:id/render-check', async (req, res) => {
   const task = await loadTask(req.params.id);
-  if (!task.render || !['pending','success','partial','failed'].includes(task.rendering.status) || req.body.digest !== rendererDigest || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染版本或状态不匹配' }); return; }
+  if (task.status === 'waiting' || locks.has(req.params.id) || !task.render || !['pending','success','partial','failed'].includes(task.rendering.status) || req.body.digest !== rendererDigest || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染版本或状态不匹配' }); return; }
+  if (req.body.clientFailure !== undefined) {
+    if (typeof req.body.clientFailure !== 'string' || !req.body.clientFailure.trim() || req.body.clientFailure.length > 500) { res.status(400).json({ error: '渲染失败诊断应为 1 至 500 字符' }); return; }
+    if (task.rendering.status !== 'pending' || !['success','partial'].includes(task.status) || !task.datasets.some(dataset => ['success','partial'].includes(dataset.status) && dataset.parsed)) { res.status(409).json({ error: '当前任务不能报告浏览器绘制失败' }); return; }
+    task.rendering = { status: 'failed', digest: rendererDigest, diagnostic: req.body.clientFailure.trim() };
+    await saveTask(task);res.json(task.rendering);return;
+  }
   try {
     const result = await validateRendering(renderer, task.datasets);
     task.rendering = { status: result.status, digest: rendererDigest, diagnostic: result.diagnostics.join('；') || undefined };
@@ -112,7 +156,7 @@ app.get('/api/model/resources/:id',async(req,res)=>{
 });
 app.get('/vendor/zip.mjs',(_req,res)=>res.sendFile(path.resolve('node_modules/@zip.js/zip.js/index-native.min.js')));
 app.use(express.static(path.resolve('public')));
-app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500) }); });
+app.use((error: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => { res.status(error.code === 'ENOENT' ? 404 : error.status || 400).json({ error: error.code === 'ENOENT' ? '任务不存在' : error.message.slice(0,500), ...(error.code && error.code !== 'ENOENT' ? { code: error.code } : {}) }); });
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, process.env.HOST || '127.0.0.1', () => {
