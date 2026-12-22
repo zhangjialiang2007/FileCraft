@@ -4,7 +4,9 @@ export function bounds(positions) {
   return { min, max, center: min.map((v, i) => v + (max[i] - v) / 2), size: max.map((v, i) => v - min[i]) };
 }
 const defaultColor = [.3,.8,1,1];
-export function createRenderer(canvas, datasets, onStatus = () => {}) {
+export function createRenderer(canvas, datasets, onStatus = () => {}, renderPlan) {
+  const requestedColor=Array.isArray(renderPlan?.color)&&renderPlan.color.length===4?renderPlan.color:defaultColor;
+  const wire=renderPlan?.mode==='wire';
   const started = performance.now(), gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
   if (!gl) throw new Error('当前设备不支持 WebGL');
   if (datasets.length !== 1) throw new Error('每次仅支持一个文件');
@@ -38,7 +40,7 @@ export function createRenderer(canvas, datasets, onStatus = () => {}) {
         positions = valid;
       }
       if (!positions.length) continue;
-      let color = g.color || defaultColor;
+      let color = wire && g.mode==='triangles' ? [...requestedColor.slice(0,3), 1] : (g.color || requestedColor);
       if(!Array.isArray(color)||![3,4].includes(color.length)||!color.every(v=>Number.isFinite(v)&&v>=0&&v<=1)){
         color=defaultColor;diagnostics.push('无效材质已回退到默认配色');
       }
@@ -46,7 +48,8 @@ export function createRenderer(canvas, datasets, onStatus = () => {}) {
       const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       // 直接填充 GPU 上传缓冲，避免大模型展开时额外分配一份普通数组。
       const packed=new Float32Array(positions.length*3);
-      for(let i=0;i<positions.length;i++)packed.set(positions[i],i*3);
+      // 在转为单精度前扣除世界坐标原点，保留投影坐标中的厘米级变化。
+      for(let i=0;i<positions.length;i++)for(let k=0;k<3;k++)packed[i*3+k]=positions[i][k]-extent.center[k];
       gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
       objects.push({buffer,vertices:positions,center:bounds(positions).center,count:positions.length,mode:g.mode==='triangles'?gl.TRIANGLES:gl.LINES,color:[...color.slice(0,3),color[3]??1]});
     }
@@ -64,12 +67,12 @@ export function createRenderer(canvas, datasets, onStatus = () => {}) {
     const position=gl.getAttribLocation(program,'position'), transform=gl.getUniformLocation(program,'transform'), color=gl.getUniformLocation(program,'color');
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch),s=scale*zoom,aspect=w/h;
     const rotate=p=>[cy*p[0]+sy*p[2],sx*sy*p[0]+cx*p[1]-sx*cy*p[2],-cx*sy*p[0]+sx*p[1]+cx*cy*p[2]];
-    const [x,y,z]=rotate(extent.center);
+
     const matrix=new Float32Array([
       cy*s/aspect,sx*sy*s,-cx*sy*s/8,0,
       0,cx*s,sx*s/8,0,
       sy*s/aspect,-sx*cy*s,cx*cy*s/8,0,
-      -x*s/aspect,-y*s,-z*s/8,1
+      0,0,0,1
     ]);
     gl.uniformMatrix4fv(transform,false,matrix);
     const fine=objects.reduce((n,o)=>n+(o.color[3]<1&&o.mode===gl.TRIANGLES?o.count/3:0),0)<=10000;
@@ -100,7 +103,7 @@ export function createRenderer(canvas, datasets, onStatus = () => {}) {
       if(!o.matrix||!o.color[3])continue;
       const m=o.matrix;
       for(const p of o.vertices){
-        const [a,b,c]=p;
+        const a=p[0]-extent.center[0],b=p[1]-extent.center[1],c=p[2]-extent.center[2];
         const z=m[2]*a+m[6]*b+m[10]*c+m[14];if(Math.abs(z)>1)continue;
         const dx=(1+m[0]*a+m[4]*b+m[8]*c+m[12])*rect.width/2-x;
         const dy=(1-m[1]*a-m[5]*b-m[9]*c-m[13])*rect.height/2-y;

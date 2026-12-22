@@ -7,6 +7,8 @@ export interface SourceRecord { id: string; version?: string; retrievedAt?: stri
 export interface ParsePlan { version: 1; format: 'json' | 'csv' | 'gltf' | 'text'; delimiter?: string }
 export interface RepairRecord { attempt: number; planDigest?: string; diagnostic: string; passed: boolean }
 export interface AgentTrace { sources: SourceRecord[]; planDigest?: string; caseId?: string; caseMatch?: string; repairs: RepairRecord[]; verification?: string[]; plan?: ParsePlan; generated?: boolean; storageDiagnostic?: string }
+export interface RenderPlan { version: 1; mode: 'solid' | 'wire' | 'auto'; color: [number, number, number, number]; sourceFormat: string; reason: string }
+export interface RenderTrace { sources: SourceRecord[]; plan?: RenderPlan; codeDigest?: string; repairs: RepairRecord[]; verification?: string[]; generated: boolean }
 export interface Dataset { id: string; name: string; format: string; status: Status; detection?: Detection; diagnostic?: string; parsed?: Parsed; code?: string; digest?: string; tests?: string[]; agent?: AgentTrace }
 export interface Question { id:string; text:string; stage?:'complete'|'confirm'; revision?:number; answer?:string }
 export interface Analysis {
@@ -17,7 +19,7 @@ export interface Analysis {
 export interface Task {
   id: string; createdAt: string; render: boolean; engine: string; description: string; status: Status;
   clarificationUsed: boolean; question?: Question; answer?: string; phase?: 'analysis' | 'parse'; files: InputFile[]; datasets: Dataset[];
-  rendering: { status: Status; digest?: string; diagnostic?: string };
+  rendering: { status: Status; digest?: string; diagnostic?: string; instructions?: string; trace?: RenderTrace };
   analysis?:Analysis; parentTaskId?:string; fileDigest?:string;
 }
 export function summarize(datasets: Dataset[]): Status {

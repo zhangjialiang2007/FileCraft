@@ -11,6 +11,7 @@ import { validateRendering } from './render-validation.ts';
 import { asInputFile } from './file-detection.ts';
 import { followUpTask } from './follow-ups.ts';
 import { resourcePlan, downloadResource, resourceFile, archiveResources } from './render-resources.ts';
+import { prepareRendering, recordRenderVerification } from './render-agent.ts';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -19,7 +20,7 @@ app.use((req, res, next) => {
   if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) { res.status(403).json({ error: '不允许跨站请求' }); return; }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const resourceHosts=['cdn.jsdelivr.net','unpkg.com',...(process.env.FILECRAFT_RESOURCE_HOSTS||'').split(',')].map(x=>x.trim()).filter(x=>/^[a-z0-9.-]+$/i.test(x)).map(x=>`https://${x}`).join(' ');
-  res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob: ${resourceHosts}; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'`);
+  res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob: ${resourceHosts}; img-src 'self' data: blob:; media-src 'self' data:; object-src 'none'; frame-ancestors 'none'`);
   next();
 });
 app.use(express.json({ limit: '128mb' }));
@@ -116,18 +117,30 @@ app.get('/api/tasks/:id/datasets/:dataset/code', async (req, res) => {
   if (!dataset?.code || !dataset.digest || digest(dataset.code) !== dataset.digest || !['success','partial'].includes(dataset.status)) { res.status(404).json({ error: '无已验证代码' }); return; }
   res.setHeader('Content-Disposition', 'attachment; filename="parse.mjs"');res.type('application/javascript').send(dataset.code);
 });
+app.post('/api/tasks/:id/render-instructions', async (req, res) => {
+  if (locks.has(req.params.id)) { res.status(409).json({ error: '任务正在处理' }); return; }
+  locks.add(req.params.id);
+  try {
+    const current = await loadTask(req.params.id);
+    if (!current.render || !['success', 'partial'].includes(current.status)) { res.status(409).json({ error: '当前任务尚未完成解析' }); return; }
+    const task = await prepareRendering(current, req.body?.instructions);
+    task.rendering.digest = rendererDigest;
+    await saveTask(task); res.json(task);
+  } catch (error) { res.status(409).json({ error: error instanceof Error ? error.message : '渲染规则无效' }); }
+  finally { locks.delete(req.params.id); }
+});
 app.post('/api/tasks/:id/render-check', async (req, res) => {
   const task = await loadTask(req.params.id);
-  if (task.status === 'waiting' || locks.has(req.params.id) || !task.render || !['pending','success','partial','failed'].includes(task.rendering.status) || req.body.digest !== rendererDigest || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '渲染版本或状态不匹配' }); return; }
+  if (task.status === 'waiting' || locks.has(req.params.id) || !task.render || !task.rendering.instructions || !['pending','success','partial','failed'].includes(task.rendering.status) || req.body.digest !== rendererDigest || task.rendering.digest !== rendererDigest) { res.status(409).json({ error: '请先填写渲染规则，或渲染版本、状态不匹配' }); return; }
   if (req.body.clientFailure !== undefined) {
     if (typeof req.body.clientFailure !== 'string' || !req.body.clientFailure.trim() || req.body.clientFailure.length > 500) { res.status(400).json({ error: '渲染失败诊断应为 1 至 500 字符' }); return; }
     if (task.rendering.status !== 'pending' || !['success','partial'].includes(task.status) || !task.datasets.some(dataset => ['success','partial'].includes(dataset.status) && dataset.parsed)) { res.status(409).json({ error: '当前任务不能报告浏览器绘制失败' }); return; }
-    task.rendering = { status: 'failed', digest: rendererDigest, diagnostic: req.body.clientFailure.trim() };
+    task.rendering = { ...recordRenderVerification(task, 'failed', req.body.clientFailure.trim()).rendering, status: 'failed', digest: rendererDigest, diagnostic: req.body.clientFailure.trim() };
     await saveTask(task);res.json(task.rendering);return;
   }
   try {
     const result = await validateRendering(renderer, task.datasets);
-    task.rendering = { status: result.status, digest: rendererDigest, diagnostic: result.diagnostics.join('；') || undefined };
+    task.rendering = { ...recordRenderVerification(task, result.status, result.diagnostics.join('；')).rendering, status: result.status, digest: rendererDigest, diagnostic: result.diagnostics.join('；') || undefined };
   } catch (error) {
     task.rendering = { status: 'failed', digest: rendererDigest, diagnostic: error instanceof Error ? error.message.slice(0,500) : '服务端绘制验证失败' };
   }

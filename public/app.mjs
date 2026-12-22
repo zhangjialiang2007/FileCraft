@@ -12,7 +12,12 @@ function say(text,role){
 }
 async function api(url,body){
   const options=body instanceof FormData?{body}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
-  const response=await fetch(url,{method:'POST',...options});const data=await response.json();
+  const response=await fetch(url,{method:'POST',...options});
+  if(!response.headers.get('content-type')?.includes('application/json')){
+    if(response.status===404&&url.endsWith('/render-instructions'))throw new Error('当前服务没有渲染规则接口，请重启 FileCraft 后刷新页面。');
+    throw new Error(`服务未返回 JSON（HTTP ${response.status}），请检查当前服务版本。`);
+  }
+  const data=await response.json();
   if(!response.ok){
     if(['FILE_REQUIRED','FILE_MISMATCH'].includes(data.code))$('replacement').hidden=false;
     throw new Error(data.error||'请求失败');
@@ -29,9 +34,9 @@ function update(){
   $('folder').disabled=$('entry').disabled=busy;
   $('process').hidden=step===2;$('process').disabled=$('files').disabled=$('description').disabled=busy;
   $('respond').hidden=!(task?.status==='waiting'||failedTask());$('respond').disabled=busy;
-  $('respond').textContent=failedTask()?'补充并重新处理':'继续分析';
+  $('respond').textContent=failedTask()?'补充并重新处理':renderRuleRequired()?'提交渲染规则':'继续分析';
   const approved=task?.status==='analyzed'&&!draft&&!$('description').value.trim();
-  $('process').textContent=approved?'解析文件':step===1&&ready()&&!interactive()?'渲染结果':'继续分析';
+  $('process').textContent=approved?'解析文件':renderRuleRequired()?'渲染结果':step===1&&ready()&&!interactive()?'渲染结果':'继续分析';
   $('results').querySelector('h1').textContent=task?.phase==='analysis'?'文件分析':'解析结果';
   $('fit').hidden=!renderer;
 }
@@ -161,7 +166,8 @@ $('description').onkeydown=e=>{
 };
 let draft='',retryKey;
 function failedTask(){return task?.status==='failed'||task?.rendering.status==='failed';}
-function interactive(){return task?.status==='waiting'||task?.status==='analyzed'||failedTask();}
+function renderRuleRequired(){return Boolean(task?.datasets[0]?.parsed&&task.rendering?.instructions===undefined);}
+function interactive(){return task?.status==='waiting'||task?.status==='analyzed'||failedTask()||renderRuleRequired();}
 $('respond').onclick=()=>run();
 async function respond(){
   const value=$('description').value.trim(),text=[draft,value].filter(Boolean).join('\n');
@@ -169,6 +175,13 @@ async function respond(){
   if(task.status==='analyzed'){
     const result=await api(`/api/tasks/${task.id}/${text?'answer':'parse'}`,{revision:task.analysis.revision,answer:text});
     if(value)say(value,'user');$('description').value='';return presentTask(result);
+  }
+  if(renderRuleRequired()){
+    if(!text)return notice('请填写渲染规则后再继续');
+    const result=await api(`/api/tasks/${task.id}/render-instructions`,{instructions:text});
+    if(value)say(value,'user');$('description').value='';presentTask(result);
+    say(`数据渲染员：${result.rendering.trace.plan.reason}。正在绘制…`);
+    return render();
   }
   if(!text)return notice('请先输入答复或补充说明');
   if(!waiting&&retryKey?.description!==text)retryKey={description:text,requestId:crypto.randomUUID()};
@@ -253,6 +266,13 @@ function presentTask(next){
     if(d.agent.storageDiagnostic)trace.append(element('p',d.agent.storageDiagnostic));
     info.append(trace);
   }
+  if(task.rendering?.trace){
+    const trace=element('details');trace.append(element('summary','数据渲染员记录'));
+    trace.append(element('p',`用户规则：${task.rendering.instructions||'未填写'}`));
+    if(task.rendering.trace.plan)trace.append(element('p',`渲染计划：${task.rendering.trace.plan.mode} · ${task.rendering.trace.plan.reason}`));
+    if(task.rendering.trace.verification)trace.append(element('p',task.rendering.trace.verification.join('；')));
+    info.append(trace);
+  }
   row.append(info);$('datasets').append(row);
   if(task.status==='analyzed'){
     const notes=task.analysis.uncertainty;
@@ -272,7 +292,11 @@ function presentTask(next){
   }
   const link=element('a','解析代码');link.href=`/api/tasks/${task.id}/datasets/${d.id}/code`;link.download='parse.mjs';row.append(link);
   $('message').textContent=d.parsed.warnings.join('；');showData();
-  say(`${file.name} 已完成解析。${d.parsed.geometries.length?'可以渲染结果。':'未发现可绘制的空间数据。'}`);
+  if(renderRuleRequired()){
+    const example=d.parsed.geometries.length?'使用蓝色显示':'以 X、Y、Z 三列为坐标，按行连成三维折线';
+    $('message').textContent='解析已完成，请填写渲染规则后点击“渲染结果”。';
+    say(`${d.name} 已完成解析。请填写渲染规则（必填），例如：${example}。然后点击“渲染结果”。`);
+  }
 }
 const onStatus=s=>{if(s.status==='failed')notice(s.diagnostic);};
 async function renderModel(mode){
@@ -343,7 +367,7 @@ async function render(mode){
   if(model)result=await renderModel(mode);
   else{
     if(!task.datasets[0].parsed.geometries.length){$('scene-state').textContent='当前文件没有可渲染的空间数据';return;}
-    renderer=createRenderer($('scene'),task.datasets,onStatus);
+    renderer=createRenderer($('scene'),task.datasets,onStatus,task.rendering.trace?.plan);
     result=renderer.verify();
   }
   if(!result)return;
@@ -371,7 +395,7 @@ async function run(mode){
     if(interactive())return await respond();
     if(mode||step===1&&ready())await render(mode);else{send();await parse();}
   }catch(error){
-    if(step===1)$('message').textContent=incomplete;
+    if(step===1)$('message').textContent=renderRuleRequired()?error.message:incomplete;
     if(step===2){
       if(!model&&task?.rendering.status==='pending'){
         try{task.rendering=await api(`/api/tasks/${task.id}/render-check`,{digest:task.rendering.digest,clientFailure:error.message.slice(0,500)});}
