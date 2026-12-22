@@ -136,7 +136,7 @@ async function execute(task:Task):Promise<Task>{
    const text=textFrom(file);
    const trace=dataset.agent??={sources:[],repairs:[]};
    // 文件类型与可执行操作分离，通用文本读取不依赖后缀或模型返回的格式名。
-   const format=dataset.format==='csv'||dataset.format==='json'||dataset.format==='gltf'?dataset.format:'text';
+   const format=dataset.format==='csv'||dataset.format==='json'||dataset.format==='gltf'||dataset.format==='las'?dataset.format:'text';
    const initial=trace.plan??validatePlan({version:1,format,...(format==='csv'?{delimiter:dataset.detection?.delimiter}:{})});
    const cached=initial?await findParserCase(initial):undefined;
    if(cached){trace.caseId=cached.id;trace.caseMatch='计划匹配，等待当前输入隔离复验';}

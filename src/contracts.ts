@@ -1,13 +1,13 @@
 export type Status = 'pending' | 'waiting' | 'analyzed' | 'success' | 'partial' | 'failed' | 'not_requested' | 'unavailable';
 export interface InputFile { name: string; mimeType?: string; size?: number; bytes?: string; text?: string }
 export interface Detection { delimiter?: string; binary?: boolean; issue?: string; format: string; category: 'common-render' | 'industry-specific' | 'unknown'; confidence: number; evidence: string[]; preview: string; encrypted?: boolean }
-export interface Geometry { mode: 'lines' | 'triangles'; positions: number[][]; color?: number[] }
+export interface Geometry { mode: 'lines' | 'triangles'; positions: number[][]; color?: number[]; colors?: number[][]; widths?: number[]; data?: Record<string, unknown>[] }
 export interface Parsed { version: 1; data: unknown; geometries: Geometry[]; coordinates: { crs: string; unit: string }; warnings: string[] }
 export interface SourceRecord { id: string; version?: string; retrievedAt?: string; summary: string; digest: string }
-export interface ParsePlan { version: 1; format: 'json' | 'csv' | 'gltf' | 'text'; delimiter?: string }
+export interface ParsePlan { version: 1; format: 'json' | 'csv' | 'gltf' | 'text' | 'las'; delimiter?: string }
 export interface RepairRecord { attempt: number; planDigest?: string; diagnostic: string; passed: boolean }
 export interface AgentTrace { sources: SourceRecord[]; planDigest?: string; caseId?: string; caseMatch?: string; repairs: RepairRecord[]; verification?: string[]; plan?: ParsePlan; generated?: boolean; storageDiagnostic?: string }
-export interface RenderPlan { version: 1; mode: 'solid' | 'wire' | 'auto'; color: [number, number, number, number]; sourceFormat: string; reason: string }
+export interface RenderPlan { version: 1; mode: 'solid' | 'wire' | 'auto'; color: [number, number, number, number]; sourceFormat: string; reason: string; dataMapping?: { primitive: 'line' | 'ribbon'; axes: (string | number)[]; colorField?: string; widthField?: string; reverseColor?: boolean; reverseWidth?: boolean } }
 export interface RenderTrace { sources: SourceRecord[]; plan?: RenderPlan; codeDigest?: string; repairs: RepairRecord[]; verification?: string[]; generated: boolean }
 export interface Dataset { id: string; name: string; format: string; status: Status; detection?: Detection; diagnostic?: string; parsed?: Parsed; code?: string; digest?: string; tests?: string[]; agent?: AgentTrace }
 export interface Question { id:string; text:string; stage?:'complete'|'confirm'; revision?:number; answer?:string }

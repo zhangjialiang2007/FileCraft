@@ -11,7 +11,7 @@ export function validatePlan(value: unknown): ParsePlan {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('解析计划必须为对象');
   const item = value as Record<string, unknown>;
   if (Object.keys(item).some(key => !['version', 'format', 'delimiter'].includes(key))) throw new Error('解析计划包含禁止字段');
-  if (item.version !== 1 || typeof item.format !== 'string' || !['json', 'csv', 'gltf', 'text'].includes(item.format)) throw new Error('解析计划版本或操作不支持');
+  if (item.version !== 1 || typeof item.format !== 'string' || !['json', 'csv', 'gltf', 'text', 'las'].includes(item.format)) throw new Error('解析计划版本或操作不支持');
   if (item.format !== 'csv' && item.delimiter !== undefined) throw new Error('该操作不支持分隔符');
   if (item.format === 'csv') {
     const delimiter = item.delimiter ?? ',';

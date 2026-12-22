@@ -13,7 +13,41 @@ export function parse(text, options = {}) {
     if (mode === 'lines' && clean.length % 2) throw new Error('独立线段顶点数量须为偶数');
     if (clean.length) geometries.push({ mode, positions: clean, ...(color ? { color } : {}) });
   };
-  if (options.format === 'text') {
+  if (options.format === 'las') {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+    const section = line => /^\s*~\s*([A-Za-z]+)/.exec(line)?.[1]?.toUpperCase();
+    let current = '', wrap = false;
+    const curves = [], rows = [], metadata = {};
+    for (const raw of lines) {
+      const trimmed = raw.trim();
+      const next = section(trimmed);
+      if (next) { current = next; continue; }
+      if (!trimmed || /^[#;]/.test(trimmed)) continue;
+      if (current === 'WELL' || current === 'VERSION') {
+        const wrapMatch=/^WRAP\s*\.\s*(\S+)/i.exec(trimmed), nullMatch=/^NULL\s*\.\s*(\S+)/i.exec(trimmed);
+        if(wrapMatch)wrap=/^YES$/i.test(wrapMatch[1]);
+        if(nullMatch)metadata.nullValue=Number(nullMatch[1]);
+      }
+      if (current === 'CURVE') {
+        const m=/^([^\s.]+)\s*\.\s*(\S+)(?:\s*:\s*(.*))?$/.exec(trimmed);
+        if(m)curves.push({name:m[1],unit:m[2],description:m[3]??''});
+      }
+      if (current === 'ASCII') {
+        const values = trimmed.split(/[\s,]+/).map(Number);
+        if (values.some(v => !Number.isFinite(v))) throw new Error(`LAS 第 ${rows.length+1} 条 ASCII 记录含非数值内容`);
+        if (!wrap && values.length !== curves.length) throw new Error(`LAS 第 ${rows.length+1} 条记录有 ${values.length} 列，曲线定义为 ${curves.length} 列`);
+        rows.push(...(wrap ? values : [values]));
+      }
+    }
+    if (!curves.length || !rows.length) throw new Error('LAS 缺少有效的 ~Curve 曲线定义或 ~ASCII 数据段');
+    const flat = wrap ? rows : rows.flat();
+    if (flat.length % curves.length) throw new Error('LAS WRAP 数据未形成完整记录');
+    const records = [];
+    for (let i=0;i<flat.length;i+=curves.length) records.push(Object.fromEntries(curves.map((curve,j)=>[curve.name,flat[i+j]===metadata.nullValue?null:flat[i+j]])));
+    data = records;
+    warnings.push(`LAS ${curves.length} 条曲线、${records.length} 条记录。${wrap?'已按 WRAP=yes 重组。':''} NULL 哨兵值已保留为空值。`);
+    coordinates = { crs: 'las-depth-index', unit: curves[0]?.unit || 'unknown' };
+  } else if (options.format === 'text') {
     // 只在记录结构稳定时拆列，无法判断的内容按原文展示。
     const lines = text.split(/\r\n?|\n/).map(s => s.trim()).filter(s => s && !/^(?:#|\/\/|!)/.test(s));
     const separators = [...',;|，；~^:@#%$!&*+=?/'].filter(c => lines[0]?.includes(c) && lines[1]?.includes(c));

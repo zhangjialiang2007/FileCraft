@@ -4,7 +4,7 @@ import { generateParser, verifyParser, executeParser, runCode, digest } from '..
 import { answerTask, loadTask, newTask, processTask, parseAnalyzedTask } from '../src/workflow.ts';
 import { summarize } from '../src/contracts.ts';
 
-for (const format of ['json','csv','gltf']) test(`${format} 模板自测与摘要`, async () => {
+for (const format of ['json','csv','gltf','las']) test(`${format} 模板自测与摘要`, async () => {
   const verified = await verifyParser(format); assert.equal(verified.digest,digest(verified.code)); assert.equal(verified.tests.length,3);
 });
 test('受信重生成修复一次并对不可修复配置失败关闭', async () => {
@@ -16,6 +16,11 @@ test('线段轴顺序错误通过契约仍需修复',async()=>{
   const candidate=generateParser('json').replace("add('lines', segments);","add('lines', segments.map(p=>p.reverse()));");
   const fixed=await verifyParser('json',candidate);
   assert.equal(fixed.tests.length,4);assert.notEqual(fixed.digest,digest(candidate));
+});
+test('LAS WRAP=yes 跨行重组并将 NULL 哨兵转空值', async () => {
+  const input='~Version\nVERS. 2.0\nWRAP. YES\n~Well\nNULL. -999.25\n~Curve\nDEPT.M : Depth\nAC.API : Acoustic\n~ASCII\n100 80 100.5 -999.25';
+  const parsed=await executeParser(generateParser('las'),input);
+  assert.deepEqual(parsed.data,[{DEPT:100,AC:80},{DEPT:100.5,AC:null}]);
 });
 test('CSV 保留引号、换行和空字段', async () => {
   const parsed = await executeParser(generateParser('csv'),'name,value\r\n"a,b","line1\nline2"\r\n"a""b",');

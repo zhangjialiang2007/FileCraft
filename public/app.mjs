@@ -166,7 +166,7 @@ $('description').onkeydown=e=>{
 };
 let draft='',retryKey;
 function failedTask(){return task?.status==='failed'||task?.rendering.status==='failed';}
-function renderRuleRequired(){return Boolean(task?.datasets[0]?.parsed&&task.rendering?.instructions===undefined);}
+function renderRuleRequired(){return Boolean(task?.datasets[0]?.parsed&&(!task.rendering?.instructions||task.rendering?.status==='failed'));}
 function interactive(){return task?.status==='waiting'||task?.status==='analyzed'||failedTask()||renderRuleRequired();}
 $('respond').onclick=()=>run();
 async function respond(){
@@ -178,8 +178,10 @@ async function respond(){
   }
   if(renderRuleRequired()){
     if(!text)return notice('请填写渲染规则后再继续');
-    const result=await api(`/api/tasks/${task.id}/render-instructions`,{instructions:text});
+    const instructionText=task.rendering?.status==='failed'&&task.rendering.instructions?`${task.rendering.instructions}\n${text}`:text;
+    const result=await api(`/api/tasks/${task.id}/render-instructions`,{instructions:instructionText});
     if(value)say(value,'user');$('description').value='';presentTask(result);
+    draft='';
     say(`数据渲染员：${result.rendering.trace.plan.reason}。正在绘制…`);
     return render();
   }

@@ -30,7 +30,8 @@ export function runCode(code: string, text: string, timeout = 3000): Promise<unk
 const samples: Record<string, string> = {
   text: '0  0\t0\r\n10.5\t-1  2e3',
   json: '{"lines":[[[0,1,2],[3,4,5]]]}',
-  gltf: '{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"nodes":[]}'
+  gltf: '{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"nodes":[]}',
+  las: '~Version\nVERS. 2.0 : CWLS LOG ASCII STANDARD\nWRAP. NO\n~Well\nNULL. -999.25\n~Curve\nDEPT.M : Depth\nAC.API : Acoustic\n~ASCII\n100.0 80\n100.5 90'
 };
 export async function verifyParser(format: string, candidate?: string, delimiter=',', retry = true) {
   let code = candidate ?? generateParser(format, delimiter);
@@ -43,6 +44,7 @@ export async function verifyParser(format: string, candidate?: string, delimiter
       validateParsed(result);
       if(format==='text'&&JSON.stringify(result.data)!==JSON.stringify([{'列1':'0','列2':'0','列3':'0'},{'列1':'10.5','列2':'-1','列3':'2e3'}]))throw new Error('无表头文本样本内容不匹配');
       if(format==='csv'&&JSON.stringify(result.data)!==JSON.stringify([{name:'item',value:'42'}]))throw new Error('表格样本内容不匹配');
+      if(format==='las'&&JSON.stringify(result.data)!==JSON.stringify([{DEPT:100,AC:80},{DEPT:100.5,AC:90}]))throw new Error('LAS 曲线定义、列数或数据行不匹配');
       if(!retry && format==='csv'){
         const boundary=['depth(m)','name'].join(delimiter)+'\n'+['0',`"A${delimiter}B"`].join(delimiter)+'\n'+['-1.5','C'].join(delimiter);
         const checked=await runCode(code,boundary);

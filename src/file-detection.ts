@@ -20,10 +20,11 @@ export function inspectFile(file:InputFile):Detection{
   const prefix=head.subarray(0,8).toString('hex'),size=file.size??Buffer.byteLength(file.text??'');
   let format=signatures.find(([magic])=>prefix.startsWith(magic))?.[1]??'unknown';
   let text='',issue:string|undefined,delimiter:string|undefined,encrypted=false;
-  if(format==='unknown'){
+  if(format==='unknown'||/\.las$/i.test(file.name)){
     try{text=new TextDecoder(encoding(head),{fatal:true}).decode(head,{stream:size>head.length});}catch{/* 非 Unicode 内容继续签名分析 */}
   }
-  const binary=!text||/[\x00-\x08\x0b\x0e-\x1f]/.test(text);
+  const lasCandidate=/\.las$/i.test(file.name)||head.toString('utf8').replace(/^\uFEFF/,'').trimStart().startsWith('~Version');
+  const binary=lasCandidate?false:!text||/[\x00-\x08\x0b\x0e-\x1f]/.test(text);
   const evidence=[`扩展名：${ext||'无'}，MIME：${mime||'未提供'}`,binary?'二进制或编码未知':`文本编码：${encoding(head)}`];
   if(!head.length)issue='空文件，没有可分析的内容';
   if(format!=='unknown')evidence.unshift(`${format.toUpperCase()} 文件头签名`);
@@ -44,7 +45,8 @@ export function inspectFile(file:InputFile):Detection{
   }
   if(!binary){
     const value=text.trimStart(), lines=value.trim().split(/\r?\n/,12).filter(l=>l.trim()&&!l.startsWith('#'));
-    if(/^[{\[]/.test(value)){
+    if(/^~\s*VERSION\b/im.test(value)&&/^~\s*CURVE\b/im.test(value)&&/^~\s*ASCII\b/im.test(value)){format='las';evidence.push('识别到 LAS VERSION、CURVE 与 ASCII 段');}
+    else if(/^[{\[]/.test(value)){
       format='json';
       if(size<=head.length){try{if(JSON.parse(value)?.asset?.version==='2.0')format='gltf';}catch{format='unknown';evidence.push('类似 JSON，结构不完整或损坏');}}
       else if(/"asset"\s*:\s*\{[^}]*"version"\s*:\s*"2\.0"/.test(value))format='gltf';
@@ -63,8 +65,8 @@ export function inspectFile(file:InputFile):Detection{
   }
   if(ext&&format!=='unknown'&&ext!==format&&!(ext==='tsv'&&delimiter==='\t'))evidence.push('扩展名与内容特征冲突，以内容为主');
   if(mime&&!['application/octet-stream','text/plain'].includes(mime)&&format!=='unknown'&&!mime.includes(format))evidence.push('MIME 与识别类型可能不一致');
-  const preview=binary?`十六进制预览: ${head.subarray(0,64).toString('hex').match(/../g)?.join(' ')||'(空文件)'}`:text.slice(0,4096);
-  const category=['ifc','step'].includes(format)?'industry-specific':['gltf','glb','ply','png','jpg'].includes(format)?'common-render':'unknown';
+  const preview=binary?`十六进制预览: ${head.subarray(0,64).toString('hex').match(/../g)?.join(' ')||'(空文件)'}`:(/\.las$/i.test(file.name)?textFrom(file):text).slice(0,4096);
+  const category=['ifc','step','las'].includes(format)?'industry-specific':['gltf','glb','ply','png','jpg'].includes(format)?'common-render':'unknown';
   return {format,category,confidence:format==='unknown'?.2:binary?.96:.8,evidence,preview,encrypted,binary,issue,delimiter};
 }
 export async function refine(file:InputFile,d:Detection){
