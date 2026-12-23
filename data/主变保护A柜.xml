@@ -1,0 +1,1576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SDL>
+  <Header id="TEMPLATE">
+    <History>
+      <Hitem/>
+    </History>
+  </Header>
+  <Substation name="测试变电站" designer="贾建梅">
+    <Region name="temp">
+      <Cubicle Name="P101" Desc="主变保护A柜" Type="PPC78T5N-51A-DG" Width="800" Height="2260"
+        Depth="600" Color="RAL7035">
+        <Device DeviceClass="TD" Name="ZD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="1" Column="1" X="17.5" Y="1719.1999999999998" Height="61.599999999999909" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1QD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="2" Column="1" X="17.5" Y="1651.4" Height="74" Width="80" Depth="19" AreaX="1026.5"
+          AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1CD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="3" Column="1" X="17.5" Y="1596" Height="36.800000000000182" Width="80" Depth="19"
+          AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1KD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="4" Column="1" X="17.5" Y="1559.1999999999998" Height="36.800000000000182" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N RD"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1YD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="5" Column="1" X="17.5" Y="1519.3000000000002" Height="43" Width="80" Depth="19"
+          AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="JD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="6" Column="1" X="17.5" Y="1467" Height="61.599999999999909" Width="80" Depth="19"
+          AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1BD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="7" Column="1" X="17.5" Y="1399.1999999999998" Height="74" Width="80" Depth="19"
+          AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7UD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="1" Column="1" X="17.5" Y="1571.8000000000002" Height="356.40000000000009" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="13" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="14" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="15" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="16" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="17" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="18" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="19" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="20" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="21" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="22" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="23" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="24" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="25" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="26" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="27" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="28" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="29" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="30" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="31" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="32" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="33" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="34" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="35" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="36" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="37" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="38" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="39" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="40" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="41" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="42" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7QD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="2" Column="1" X="17.5" Y="1347.3" Height="92.599999999999909" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7YD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="3" Column="1" X="17.5" Y="1279.5" Height="43" Width="80" Depth="19" AreaX="1610.5"
+          AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1U1D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="4" Column="1" X="17.5" Y="1202.8" Height="110.40000000000009" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1U2D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="5" Column="1" X="17.5" Y="1092.3999999999999" Height="110.40000000000009" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1U3D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="6" Column="1" X="17.5" Y="969.7" Height="135" Width="80" Depth="19" AreaX="1610.5"
+          AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="13" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="14" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="15" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1I1D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="7" Column="1" X="17.5" Y="797.80000000000018" Height="208.79999999999995" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="13" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="14" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="15" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="16" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="17" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="18" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="19" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="20" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="21" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="22" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="23" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="24" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1I2D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="8" Column="1" X="17.5" Y="662.80000000000018" Height="61.200000000000045" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1I3D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="9" Column="1" X="17.5" Y="560.59999999999991" Height="143.20000000000005" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="13" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="14" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="15" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="16" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="1I4D" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="10" Column="1" X="17.5" Y="450.20000000000005" Height="77.599999999999909" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="TD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="11" Column="1" X="17.5" Y="374.40000000000009" Height="74" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="2BD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="12" Column="1" X="17.5" Y="300.40000000000009" Height="74" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="FG" Name="1FA" Desc="按钮" Type="ELX.ELXAL5-10-10/203-G+E"
+          PlaceArea="FrontSidePlate2" Row="1" Column="1" X="63.999955715107035" Y="1211.69792559243"
+          Height="76" Width="75" Depth="0" AreaX="625.000077232763" AreaY="77" AreaHeight="2038"
+          AreaWidth="129.99992276723697"/>
+        <Device DeviceClass="KK" Name="1ZKK3" Desc="微型断路器" Type="Nader.3P-C-1A" PlaceArea="UH01"
+          Row="1" Column="1" X="245.82554151859995" Y="17.500000000000455" Height="82" Width="54"
+          Depth="75" AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="1ZKK2" Desc="微型断路器" Type="Nader.3P-C-1A" PlaceArea="UH01"
+          Row="1" Column="2" X="299.82554151859995" Y="17.500000000000455" Height="82" Width="54"
+          Depth="75" AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="1ZKK1" Desc="微型断路器" Type="Nader.3P-C-1A" PlaceArea="UH01"
+          Row="1" Column="3" X="353.82554151859995" Y="17.500000000000455" Height="82" Width="54"
+          Depth="75" AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="7K" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="4" X="398.82554151859995" Y="17.500000000000455" Height="82" Width="36"
+          Depth="75" AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="1K" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="5" X="434.82554151859995" Y="17.500000000000455" Height="82" Width="36"
+          Depth="75" AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="YB" Name="1LP1" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="1" Color="红色" LinkContent="跳闸备用1"
+          X="53.000044658134925" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP2" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="2" Color="红色" LinkContent="跳闸备用2"
+          X="96.000044658134925" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP3" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="3" Color="红色" LinkContent="跳闸备用3"
+          X="139.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP4" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="4" Color="红色" LinkContent="跳闸备用4"
+          X="182.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP5" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="5" Color="浅驼色" LinkContent="备用"
+          X="225.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP6" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="6" Color="浅驼色" LinkContent="备用"
+          X="268.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP7" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="7" Color="浅驼色" LinkContent="备用"
+          X="311.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP8" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="8" Color="黄色" LinkContent="远控投入"
+          X="354.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="1LP9" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="9" Color="浅驼色" LinkContent="检修状态投入"
+          X="397.00004465813493" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="ODF" Name="ODF" Desc="光纤配线架" Type="BR.NR-ODF-2U/24(24ST/M)"
+          PlaceArea="UD01" Row="1" Column="1" X="225.00000110573319" Y="17.899999999999864"
+          Height="88.099999999999909" Width="450" Depth="261" AreaX="1110.99999889427"
+          AreaY="630.64999999999009" AreaHeight="35" AreaWidth="450">
+          <Board Name="1.01" Desc="多模光纤$ST"/>
+          <Board Name="1.02" Desc="多模光纤$ST"/>
+          <Board Name="1.03" Desc="多模光纤$ST"/>
+          <Board Name="1.04" Desc="多模光纤$ST"/>
+          <Board Name="1.05" Desc="多模光纤$ST"/>
+          <Board Name="1.06" Desc="多模光纤$ST"/>
+          <Board Name="1.07" Desc="多模光纤$ST"/>
+          <Board Name="1.08" Desc="多模光纤$ST"/>
+          <Board Name="1.09" Desc="多模光纤$ST"/>
+          <Board Name="1.10" Desc="多模光纤$ST"/>
+          <Board Name="1.11" Desc="多模光纤$ST"/>
+          <Board Name="1.12" Desc="多模光纤$ST"/>
+          <Board Name="2.01" Desc="多模光纤$ST"/>
+          <Board Name="2.02" Desc="多模光纤$ST"/>
+          <Board Name="2.03" Desc="多模光纤$ST"/>
+          <Board Name="2.04" Desc="多模光纤$ST"/>
+          <Board Name="2.05" Desc="多模光纤$ST"/>
+          <Board Name="2.06" Desc="多模光纤$ST"/>
+          <Board Name="2.07" Desc="多模光纤$ST"/>
+          <Board Name="2.08" Desc="多模光纤$ST"/>
+          <Board Name="2.09" Desc="多模光纤$ST"/>
+          <Board Name="2.10" Desc="多模光纤$ST"/>
+          <Board Name="2.11" Desc="多模光纤$ST"/>
+          <Board Name="2.12" Desc="多模光纤$ST"/>
+        </Device>
+        <Device DeviceClass="IED" Name="7n" Desc="操作继电器箱" Type="NR.ZD_CJX-11-220V"
+          PlaceArea="FrontPlate" Row="1" Column="1" X="225.00000221142795" Y="1460.15"
+          Height="177.79999999999995" Width="450" Depth="290" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795">
+          <Board Name="A" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="B" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="C" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="E" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="F" Desc="电压切换插件" Type="NR.CJ_VLYQ10B-220V">
+            <Port Name="01" Desc=""/>
+            <Port Name="02" Desc=""/>
+            <Port Name="03" Desc=""/>
+            <Port Name="04" Desc=""/>
+            <Port Name="05" Desc="1YQJ-2"/>
+            <Port Name="06" Desc="2YQJ-2"/>
+            <Port Name="07" Desc="YQJ-2"/>
+            <Port Name="08" Desc="1YQJ-2"/>
+            <Port Name="09" Desc="2YQJ-2"/>
+            <Port Name="10" Desc="YQJ-2"/>
+            <Port Name="11" Desc="1YQJ-3"/>
+            <Port Name="12" Desc="2YQJ-3"/>
+            <Port Name="13" Desc="YQJ-3"/>
+            <Port Name="14" Desc="1YQJ-3"/>
+            <Port Name="15" Desc="2YQJ-3"/>
+            <Port Name="16" Desc="YQJ-3"/>
+            <Port Name="17" Desc="1YQJ-5"/>
+            <Port Name="18" Desc="2YQJ-5"/>
+            <Port Name="19" Desc="YQJ-5"/>
+            <Port Name="20" Desc="1YQJ-5"/>
+            <Port Name="21" Desc="2YQJ-5"/>
+            <Port Name="22" Desc="YQJ-5"/>
+            <Port Name="23" Desc="1YQJ-4"/>
+            <Port Name="24" Desc="2YQJ-4"/>
+            <Port Name="25" Desc="YQJ-4"/>
+            <Port Name="26" Desc=""/>
+            <Port Name="27" Desc=""/>
+            <Port Name="28" Desc=""/>
+            <Port Name="29" Desc="切换电源+"/>
+            <Port Name="30" Desc="切换电源-"/>
+          </Board>
+          <Board Name="01" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.409">
+            <Port Name="GND" Desc="GND"/>
+          </Board>
+          <Board Name="02" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="03" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="04" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="05" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="06" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="07" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="08" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+          <Board Name="09" Desc="空面板" Type="NR.YJ2.JGJ.MB_BK.403"/>
+        </Device>
+        <Device DeviceClass="IED" Name="1n" Desc="变压器差动保护装置" Type="NR.ZD_PCS-978T5-DG-N-1A-H2"
+          PlaceArea="FrontPlate" Row="2" Column="1" X="225.00002201906591" Y="1193.4499999999998"
+          Height="177.79999999999995" Width="450" Depth="305" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795">
+          <Board Name="P1" Desc="电源插件" Type="NR.CJ_NR1301M">
+            <Port Name="01" Desc="COM"/>
+            <Port Name="02" Desc="BO"/>
+            <Port Name="03" Desc="BO"/>
+            <Port Name="04" Desc="COM"/>
+            <Port Name="05" Desc="BO"/>
+            <Port Name="06" Desc="BO"/>
+            <Port Name="07" Desc="+"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="+"/>
+            <Port Name="11" Desc="-"/>
+            <Port Name="12" Desc="NULL"/>
+            <Port Name="GND" Desc="GND"/>
+          </Board>
+          <Board Name="01" Desc="CPU插件" Type="NR.CJ_NR8102A-NM">
+            <Port Name="E1" Desc="Ethernet1"/>
+            <Port Name="E2" Desc="Ethernet2"/>
+            <Port Name="E3" Desc="Ethernet3"/>
+            <Port Name="E4" Desc="Ethernet4"/>
+            <Port Name="01" Desc="A"/>
+            <Port Name="02" Desc="B"/>
+            <Port Name="03" Desc="SGND"/>
+            <Port Name="04" Desc="A"/>
+            <Port Name="05" Desc="B"/>
+            <Port Name="06" Desc="SGND"/>
+            <Port Name="07" Desc="+"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="SGND"/>
+            <Port Name="10" Desc="RTS"/>
+            <Port Name="11" Desc="TXD"/>
+            <Port Name="12" Desc="SGND"/>
+          </Board>
+          <Board Name="02" Desc="DSP插件" Type="NR.CJ_NR1162BS-NM">
+            <Port Name="G1" Desc="Ethernet1"/>
+            <Port Name="G2" Desc="Ethernet2"/>
+            <Port Name="G3" Desc="Ethernet3"/>
+            <Port Name="G4" Desc="Ethernet4"/>
+            <Port Name="G5" Desc="Ethernet5"/>
+            <Port Name="G6" Desc="Ethernet6"/>
+            <Port Name="G7" Desc="Ethernet7"/>
+            <Port Name="G8" Desc="Ethernet8"/>
+          </Board>
+          <Board Name="03" Desc="DSP插件" Type="NR.CJ_NR1240A-NM"/>
+          <Board Name="04" Desc="模拟量输入插件" Type="NR.CJ_NR1401T-6I6U-1A40-A">
+            <Port Name="01" Desc="I1"/>
+            <Port Name="02" Desc="I1'"/>
+            <Port Name="03" Desc="I2"/>
+            <Port Name="04" Desc="I2'"/>
+            <Port Name="05" Desc="I3"/>
+            <Port Name="06" Desc="I3'"/>
+            <Port Name="07" Desc="I4"/>
+            <Port Name="08" Desc="I4'"/>
+            <Port Name="09" Desc="I5"/>
+            <Port Name="10" Desc="I5'"/>
+            <Port Name="11" Desc="I6"/>
+            <Port Name="12" Desc="I6'"/>
+            <Port Name="13" Desc="U1"/>
+            <Port Name="14" Desc="U1'"/>
+            <Port Name="15" Desc="U2"/>
+            <Port Name="16" Desc="U2'"/>
+            <Port Name="17" Desc="U3"/>
+            <Port Name="18" Desc="U3'"/>
+            <Port Name="19" Desc="U4"/>
+            <Port Name="20" Desc="U4'"/>
+            <Port Name="21" Desc="U5"/>
+            <Port Name="22" Desc="U5'"/>
+            <Port Name="23" Desc="U6"/>
+            <Port Name="24" Desc="U6'"/>
+          </Board>
+          <Board Name="06" Desc="模拟量输入插件" Type="NR.CJ_NR1401T-6I6U-1A40-A">
+            <Port Name="01" Desc="I1"/>
+            <Port Name="02" Desc="I1'"/>
+            <Port Name="03" Desc="I2"/>
+            <Port Name="04" Desc="I2'"/>
+            <Port Name="05" Desc="I3"/>
+            <Port Name="06" Desc="I3'"/>
+            <Port Name="07" Desc="I4"/>
+            <Port Name="08" Desc="I4'"/>
+            <Port Name="09" Desc="I5"/>
+            <Port Name="10" Desc="I5'"/>
+            <Port Name="11" Desc="I6"/>
+            <Port Name="12" Desc="I6'"/>
+            <Port Name="13" Desc="U1"/>
+            <Port Name="14" Desc="U1'"/>
+            <Port Name="15" Desc="U2"/>
+            <Port Name="16" Desc="U2'"/>
+            <Port Name="17" Desc="U3"/>
+            <Port Name="18" Desc="U3'"/>
+            <Port Name="19" Desc="U4"/>
+            <Port Name="20" Desc="U4'"/>
+            <Port Name="21" Desc="U5"/>
+            <Port Name="22" Desc="U5'"/>
+            <Port Name="23" Desc="U6"/>
+            <Port Name="24" Desc="U6'"/>
+          </Board>
+          <Board Name="08" Desc="模拟量输入插件" Type="NR.CJ_NR1401T-9I3U-1A40-D">
+            <Port Name="01" Desc="I1"/>
+            <Port Name="02" Desc="I1'"/>
+            <Port Name="03" Desc="I2"/>
+            <Port Name="04" Desc="I2'"/>
+            <Port Name="05" Desc="I3"/>
+            <Port Name="06" Desc="I3'"/>
+            <Port Name="07" Desc="I4"/>
+            <Port Name="08" Desc="I4'"/>
+            <Port Name="09" Desc="I5"/>
+            <Port Name="10" Desc="I5'"/>
+            <Port Name="11" Desc="I6"/>
+            <Port Name="12" Desc="I6'"/>
+            <Port Name="13" Desc="I7"/>
+            <Port Name="14" Desc="I7'"/>
+            <Port Name="15" Desc="I8"/>
+            <Port Name="16" Desc="I8'"/>
+            <Port Name="17" Desc="I9"/>
+            <Port Name="18" Desc="I9'"/>
+            <Port Name="19" Desc="U1"/>
+            <Port Name="20" Desc="U1'"/>
+            <Port Name="21" Desc="U2"/>
+            <Port Name="22" Desc="U2'"/>
+            <Port Name="23" Desc="U3"/>
+            <Port Name="24" Desc="U3'"/>
+          </Board>
+          <Board Name="10" Desc="模拟量输入插件" Type="NR.CJ_NR1401T-12I-1A40-A">
+            <Port Name="01" Desc="I1"/>
+            <Port Name="02" Desc="I1'"/>
+            <Port Name="03" Desc="I2"/>
+            <Port Name="04" Desc="I2'"/>
+            <Port Name="05" Desc="I3"/>
+            <Port Name="06" Desc="I3'"/>
+            <Port Name="07" Desc="I4"/>
+            <Port Name="08" Desc="I4'"/>
+            <Port Name="09" Desc="I5"/>
+            <Port Name="10" Desc="I5'"/>
+            <Port Name="11" Desc="I6"/>
+            <Port Name="12" Desc="I6'"/>
+            <Port Name="13" Desc="I7"/>
+            <Port Name="14" Desc="I7'"/>
+            <Port Name="15" Desc="I8"/>
+            <Port Name="16" Desc="I8'"/>
+            <Port Name="17" Desc="I9"/>
+            <Port Name="18" Desc="I9'"/>
+            <Port Name="19" Desc="I10"/>
+            <Port Name="20" Desc="I10'"/>
+            <Port Name="21" Desc="I11"/>
+            <Port Name="22" Desc="I11'"/>
+            <Port Name="23" Desc="I12"/>
+            <Port Name="24" Desc="I12'"/>
+          </Board>
+          <Board Name="12" Desc="开入插件" Type="NR.CJ_NR1502A">
+            <Port Name="01" Desc="BI+"/>
+            <Port Name="02" Desc="BI+"/>
+            <Port Name="03" Desc="BI+"/>
+            <Port Name="04" Desc="BI+"/>
+            <Port Name="05" Desc="BI+"/>
+            <Port Name="06" Desc="BI+"/>
+            <Port Name="07" Desc="BI+"/>
+            <Port Name="08" Desc="BI+"/>
+            <Port Name="09" Desc="BI+"/>
+            <Port Name="10" Desc="BI+"/>
+            <Port Name="11" Desc="BI+"/>
+            <Port Name="12" Desc="BI+"/>
+            <Port Name="13" Desc="NULL"/>
+            <Port Name="14" Desc="BI_OPT+"/>
+            <Port Name="15" Desc="BI_COM-"/>
+            <Port Name="16" Desc="NULL"/>
+            <Port Name="17" Desc="BI+"/>
+            <Port Name="18" Desc="BI+"/>
+            <Port Name="19" Desc="BI+"/>
+            <Port Name="20" Desc="BI+"/>
+            <Port Name="21" Desc="BI+"/>
+            <Port Name="22" Desc="BI+"/>
+            <Port Name="23" Desc="BI+"/>
+            <Port Name="24" Desc="BI+"/>
+            <Port Name="25" Desc="BI+"/>
+            <Port Name="26" Desc="BI+"/>
+            <Port Name="27" Desc="BI+"/>
+            <Port Name="28" Desc="BI+"/>
+            <Port Name="29" Desc="BI+"/>
+            <Port Name="30" Desc="NULL"/>
+          </Board>
+          <Board Name="13" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="14" Desc="开出插件" Type="NR.CJ_NR1547A">
+            <Port Name="01" Desc="BO"/>
+            <Port Name="02" Desc="BO"/>
+            <Port Name="03" Desc="BO"/>
+            <Port Name="04" Desc="BO"/>
+            <Port Name="05" Desc="BO"/>
+            <Port Name="06" Desc="BO"/>
+            <Port Name="07" Desc="BO"/>
+            <Port Name="08" Desc="BO"/>
+            <Port Name="09" Desc="BO"/>
+            <Port Name="10" Desc="BO"/>
+            <Port Name="11" Desc="BO"/>
+            <Port Name="12" Desc="BO"/>
+            <Port Name="13" Desc="BO"/>
+            <Port Name="14" Desc="BO"/>
+            <Port Name="15" Desc="BO"/>
+            <Port Name="16" Desc="BO"/>
+            <Port Name="17" Desc="BO"/>
+            <Port Name="18" Desc="BO"/>
+            <Port Name="19" Desc="BO"/>
+            <Port Name="20" Desc="BO"/>
+            <Port Name="21" Desc="BO"/>
+            <Port Name="22" Desc="BO"/>
+            <Port Name="23" Desc="BO"/>
+            <Port Name="24" Desc="BO"/>
+            <Port Name="25" Desc="BO"/>
+            <Port Name="26" Desc="BO"/>
+            <Port Name="27" Desc="BO"/>
+            <Port Name="28" Desc="BO"/>
+            <Port Name="29" Desc="BO"/>
+            <Port Name="30" Desc="BO"/>
+          </Board>
+          <Board Name="15" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+        </Device>
+        <Device DeviceClass="DYJ" Name="PRT" Desc="打印机" Type="JOLIMARK.LQ-350K"
+          PlaceArea="FrontPlate" Row="3" Column="1" X="225.00008583309693" Y="882.30000000000018"
+          Height="177.79999999999995" Width="450" Depth="275" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795"/>
+      </Cubicle>
+      <Cubicle Name="P102" Desc="主变测控柜" Type="PPCK97-B52T" Width="800" Height="2260" Depth="600"
+        Color="RAL7035">
+        <Device DeviceClass="TD" Name="FZD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UD04"
+          Row="1" Column="1" X="58.700000000000045" Y="17.5" Height="80" Width="117.40000000000009"
+          Depth="19" AreaX="1110.99999889427" AreaY="230.59999999998695" AreaHeight="35"
+          AreaWidth="450">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="14" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="15" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="16" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="17" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="KK" Name="FLK7" Desc="微型断路器" Type="Nader.2P-C-16A-DC" PlaceArea="UD04"
+          Row="1" Column="2" X="135.40000000000009" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1110.99999889427" AreaY="230.59999999998695" AreaHeight="35" AreaWidth="450"/>
+        <Device DeviceClass="FLQ" Name="FLQ7" Desc="电源防雷器" Type="GEHE.GPU1-ZH220/Y" PlaceArea="UD04"
+          Row="1" Column="3" X="171.40000000000009" Y="17.5" Height="70" Width="36" Depth="90"
+          AreaX="1110.99999889427" AreaY="230.59999999998695" AreaHeight="35" AreaWidth="450"/>
+        <Device DeviceClass="TD" Name="2UD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="1" Column="1" X="17.5" Y="1694.8000000000002" Height="110.40000000000009" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="2ID" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="2" Column="1" X="17.5" Y="1600.8000000000002" Height="77.599999999999909" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="2GD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="3" Column="1" X="17.5" Y="1487.8000000000002" Height="148.40000000000009" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="2" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="3" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="4" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="5" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="6" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="7" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="8" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="9" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="10" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="11" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="12" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="13" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="14" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="15" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="16" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="17" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="18" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="19" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="20" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="21" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="22" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+        </Device>
+        <Device DeviceClass="TD" Name="2QD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="4" Column="1" X="17.5" Y="1351.7999999999997" Height="123.60000000000014" Width="80"
+          Depth="19" AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="14" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="15" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="16" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="17" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="18" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7YD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="5" Column="1" X="17.5" Y="1268.4999999999998" Height="43" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="2YD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="6" Column="1" X="17.5" Y="1225.4999999999998" Height="43" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="3YD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="7" Column="1" X="17.5" Y="1182.4999999999998" Height="43" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="TD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UR01"
+          Row="8" Column="1" X="17.5" Y="1123.9999999999998" Height="74" Width="80" Depth="19"
+          AreaX="1610.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="ZD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="1" Column="1" X="17.5" Y="1675.8000000000002" Height="148.40000000000009" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="14" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="15" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="16" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="17" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="18" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="19" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="20" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="21" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="22" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7ID" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="2" Column="1" X="17.5" Y="1554.6" Height="94" Width="80" Depth="19" AreaX="1026.5"
+          AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7WD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="3" Column="1" X="17.5" Y="1464.3999999999996" Height="86.400000000000091" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7GD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="4" Column="1" X="17.5" Y="1365.6" Height="111.20000000000005" Width="80" Depth="19"
+          AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="2" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="3" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="4" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="5" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="6" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="7" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="8" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="9" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="10" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="11" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="12" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="13" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="14" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="15" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="16" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+        </Device>
+        <Device DeviceClass="TD" Name="7QD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="5" Column="1" X="17.5" Y="1248.1999999999998" Height="123.60000000000014" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="14" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="15" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="16" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="17" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="18" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="TD" Name="3UD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="6" Column="1" X="17.5" Y="1131.1999999999996" Height="110.40000000000009" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="9" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="10" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="11" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="12" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="3ID" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="7" Column="1" X="17.5" Y="1037.1999999999996" Height="77.599999999999909" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="2" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="3" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="4" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="5" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="6" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="7" Desc="分断测试端子" Type="PXC.URTK/S"/>
+          <Board Name="8" Desc="分断测试端子" Type="PXC.URTK/S"/>
+        </Device>
+        <Device DeviceClass="TD" Name="3GD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="8" Column="1" X="17.5" Y="924.19999999999959" Height="148.40000000000009" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="2" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="3" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="4" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="5" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="6" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="7" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="8" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="9" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="10" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="11" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="12" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="13" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="14" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="15" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="16" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="17" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="18" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="19" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="20" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="21" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+          <Board Name="22" Desc="双进双出型接线端子" Type="PXC.UDK 4"/>
+        </Device>
+        <Device DeviceClass="TD" Name="3QD" Desc="用于端子条的标记槽" Type="PXC.KLM-A" PlaceArea="UL01"
+          Row="9" Column="1" X="17.5" Y="788.19999999999936" Height="123.60000000000014" Width="80"
+          Depth="19" AreaX="1026.5" AreaY="200" AreaHeight="1750" AreaWidth="35">
+          <Board Name="1" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="2" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="3" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="4" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="5" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="6" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="7" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="8" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="9" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="10" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="11" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="12" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="13" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="14" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="15" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="16" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="17" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+          <Board Name="18" Desc="直通式接线端子" Type="PXC.UK 5 N"/>
+        </Device>
+        <Device DeviceClass="IED" Name="7n" Desc="测控装置" Type="NR.ZD_PCS-9705-GA-1-N-1A"
+          PlaceArea="FrontPlate" Row="1" Column="1" X="224.9999429704169" Y="1726.85"
+          Height="177.80000000000018" Width="450" Depth="305" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795">
+          <Board Name="01" Desc="电源插件" Type="NR.CJ_NR1307A">
+            <Port Name="01" Desc="BO"/>
+            <Port Name="02" Desc="BO"/>
+            <Port Name="03" Desc="BO"/>
+            <Port Name="04" Desc="BO"/>
+            <Port Name="05" Desc="NULL"/>
+            <Port Name="06" Desc="+"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="GND" Desc="GND"/>
+          </Board>
+          <Board Name="02" Desc="开入插件" Type="NR.CJ_NR1510A">
+            <Port Name="01" Desc="BI+"/>
+            <Port Name="02" Desc="BI+"/>
+            <Port Name="03" Desc="BI+"/>
+            <Port Name="04" Desc="BI+"/>
+            <Port Name="05" Desc="BI+"/>
+            <Port Name="06" Desc="BI+"/>
+            <Port Name="07" Desc="BI+"/>
+            <Port Name="08" Desc="BI+"/>
+            <Port Name="09" Desc="BI+"/>
+            <Port Name="10" Desc="BI+"/>
+            <Port Name="11" Desc="BI+"/>
+            <Port Name="12" Desc="BI+"/>
+            <Port Name="13" Desc="BI+"/>
+            <Port Name="14" Desc="BI+"/>
+            <Port Name="15" Desc="BI+"/>
+            <Port Name="16" Desc="BI+"/>
+            <Port Name="17" Desc="BI+"/>
+            <Port Name="18" Desc="BI+"/>
+            <Port Name="19" Desc="BI+"/>
+            <Port Name="20" Desc="BI+"/>
+            <Port Name="21" Desc="BI+"/>
+            <Port Name="22" Desc="BI+"/>
+            <Port Name="23" Desc="BI+"/>
+            <Port Name="24" Desc="BI+"/>
+            <Port Name="25" Desc="BI+"/>
+            <Port Name="26" Desc="BI+"/>
+            <Port Name="27" Desc="BI+"/>
+            <Port Name="28" Desc="COM-"/>
+          </Board>
+          <Board Name="03" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="04" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="05" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="06" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="07" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="08" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="09" Desc="CPU插件" Type="NR.CJ_NR1196B-NM">
+            <Port Name="E1" Desc="Ethernet1"/>
+            <Port Name="E2" Desc="Ethernet2"/>
+            <Port Name="E3" Desc="Ethernet3"/>
+            <Port Name="E4" Desc="Ethernet4"/>
+            <Port Name="G1" Desc="Ethernet5"/>
+            <Port Name="G2" Desc="Ethernet6"/>
+            <Port Name="G3" Desc="Ethernet7"/>
+            <Port Name="G4" Desc="Ethernet8"/>
+            <Port Name="G5" Desc="Ethernet9"/>
+            <Port Name="G6" Desc="Ethernet10"/>
+            <Port Name="01" Desc="NULL"/>
+            <Port Name="02" Desc="NULL"/>
+            <Port Name="03" Desc="NULL"/>
+            <Port Name="04" Desc="+"/>
+            <Port Name="05" Desc="SGND"/>
+            <Port Name="06" Desc="NULL"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="NULL"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="11" Desc="-"/>
+            <Port Name="12" Desc="NULL"/>
+            <Port Name="13" Desc="NULL"/>
+            <Port Name="14" Desc="NULL"/>
+          </Board>
+          <Board Name="11" Desc="直流模拟量输入插件" Type="NR.CJ_NR1437A">
+            <Port Name="01" Desc="+"/>
+            <Port Name="02" Desc="-"/>
+            <Port Name="03" Desc="+"/>
+            <Port Name="04" Desc="-"/>
+            <Port Name="05" Desc="+"/>
+            <Port Name="06" Desc="-"/>
+            <Port Name="07" Desc="+"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="+"/>
+            <Port Name="10" Desc="-"/>
+            <Port Name="11" Desc="+"/>
+            <Port Name="12" Desc="-"/>
+            <Port Name="13" Desc="+"/>
+            <Port Name="14" Desc="-"/>
+            <Port Name="15" Desc="+"/>
+            <Port Name="16" Desc="-"/>
+            <Port Name="17" Desc="NULL"/>
+            <Port Name="18" Desc="NULL"/>
+            <Port Name="19" Desc="NULL"/>
+            <Port Name="20" Desc="NULL"/>
+            <Port Name="21" Desc="NULL"/>
+            <Port Name="22" Desc="NULL"/>
+            <Port Name="23" Desc="NULL"/>
+            <Port Name="24" Desc="NULL"/>
+            <Port Name="25" Desc="NULL"/>
+            <Port Name="26" Desc="NULL"/>
+            <Port Name="27" Desc="NULL"/>
+            <Port Name="28" Desc="NULL"/>
+          </Board>
+          <Board Name="12" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="13" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="14" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="15" Desc="模拟量输入插件" Type="NR.CJ_NR1401M-5U4I-1A02-A">
+            <Port Name="01" Desc="U1"/>
+            <Port Name="02" Desc="U1'"/>
+            <Port Name="03" Desc="U2"/>
+            <Port Name="04" Desc="U2'"/>
+            <Port Name="05" Desc="U3"/>
+            <Port Name="06" Desc="U3'"/>
+            <Port Name="07" Desc="U4"/>
+            <Port Name="08" Desc="U4'"/>
+            <Port Name="09" Desc="U5"/>
+            <Port Name="10" Desc="U5'"/>
+            <Port Name="11" Desc="I1"/>
+            <Port Name="12" Desc="I1'"/>
+            <Port Name="13" Desc="I2"/>
+            <Port Name="14" Desc="I2'"/>
+            <Port Name="15" Desc="I3"/>
+            <Port Name="16" Desc="I3'"/>
+            <Port Name="17" Desc="I4"/>
+            <Port Name="18" Desc="I4'"/>
+            <Port Name="19" Desc="NULL"/>
+            <Port Name="20" Desc="NULL"/>
+            <Port Name="21" Desc="NULL"/>
+            <Port Name="22" Desc="NULL"/>
+            <Port Name="23" Desc="NULL"/>
+            <Port Name="24" Desc="NULL"/>
+          </Board>
+        </Device>
+        <Device DeviceClass="IED" Name="2n" Desc="测控装置" Type="NR.ZD_PCS-9705-GA-1-N-1A"
+          PlaceArea="FrontPlate" Row="2" Column="1" X="224.99999230760989" Y="1460.1500060221001"
+          Height="177.79999999999995" Width="450" Depth="305" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795">
+          <Board Name="01" Desc="电源插件" Type="NR.CJ_NR1307A">
+            <Port Name="01" Desc="BO"/>
+            <Port Name="02" Desc="BO"/>
+            <Port Name="03" Desc="BO"/>
+            <Port Name="04" Desc="BO"/>
+            <Port Name="05" Desc="NULL"/>
+            <Port Name="06" Desc="+"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="GND" Desc="GND"/>
+          </Board>
+          <Board Name="02" Desc="开入插件" Type="NR.CJ_NR1510A">
+            <Port Name="01" Desc="BI+"/>
+            <Port Name="02" Desc="BI+"/>
+            <Port Name="03" Desc="BI+"/>
+            <Port Name="04" Desc="BI+"/>
+            <Port Name="05" Desc="BI+"/>
+            <Port Name="06" Desc="BI+"/>
+            <Port Name="07" Desc="BI+"/>
+            <Port Name="08" Desc="BI+"/>
+            <Port Name="09" Desc="BI+"/>
+            <Port Name="10" Desc="BI+"/>
+            <Port Name="11" Desc="BI+"/>
+            <Port Name="12" Desc="BI+"/>
+            <Port Name="13" Desc="BI+"/>
+            <Port Name="14" Desc="BI+"/>
+            <Port Name="15" Desc="BI+"/>
+            <Port Name="16" Desc="BI+"/>
+            <Port Name="17" Desc="BI+"/>
+            <Port Name="18" Desc="BI+"/>
+            <Port Name="19" Desc="BI+"/>
+            <Port Name="20" Desc="BI+"/>
+            <Port Name="21" Desc="BI+"/>
+            <Port Name="22" Desc="BI+"/>
+            <Port Name="23" Desc="BI+"/>
+            <Port Name="24" Desc="BI+"/>
+            <Port Name="25" Desc="BI+"/>
+            <Port Name="26" Desc="BI+"/>
+            <Port Name="27" Desc="BI+"/>
+            <Port Name="28" Desc="COM-"/>
+          </Board>
+          <Board Name="03" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="04" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="05" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="06" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="07" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="08" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="09" Desc="CPU插件" Type="NR.CJ_NR1196B-NM">
+            <Port Name="E1" Desc="Ethernet1"/>
+            <Port Name="E2" Desc="Ethernet2"/>
+            <Port Name="E3" Desc="Ethernet3"/>
+            <Port Name="E4" Desc="Ethernet4"/>
+            <Port Name="G1" Desc="Ethernet5"/>
+            <Port Name="G2" Desc="Ethernet6"/>
+            <Port Name="G3" Desc="Ethernet7"/>
+            <Port Name="G4" Desc="Ethernet8"/>
+            <Port Name="G5" Desc="Ethernet9"/>
+            <Port Name="G6" Desc="Ethernet10"/>
+            <Port Name="01" Desc="NULL"/>
+            <Port Name="02" Desc="NULL"/>
+            <Port Name="03" Desc="NULL"/>
+            <Port Name="04" Desc="+"/>
+            <Port Name="05" Desc="SGND"/>
+            <Port Name="06" Desc="NULL"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="NULL"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="11" Desc="-"/>
+            <Port Name="12" Desc="NULL"/>
+            <Port Name="13" Desc="NULL"/>
+            <Port Name="14" Desc="NULL"/>
+          </Board>
+          <Board Name="11" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="12" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="13" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="14" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="15" Desc="模拟量输入插件" Type="NR.CJ_NR1401M-5U4I-1A02-A">
+            <Port Name="01" Desc="U1"/>
+            <Port Name="02" Desc="U1'"/>
+            <Port Name="03" Desc="U2"/>
+            <Port Name="04" Desc="U2'"/>
+            <Port Name="05" Desc="U3"/>
+            <Port Name="06" Desc="U3'"/>
+            <Port Name="07" Desc="U4"/>
+            <Port Name="08" Desc="U4'"/>
+            <Port Name="09" Desc="U5"/>
+            <Port Name="10" Desc="U5'"/>
+            <Port Name="11" Desc="I1"/>
+            <Port Name="12" Desc="I1'"/>
+            <Port Name="13" Desc="I2"/>
+            <Port Name="14" Desc="I2'"/>
+            <Port Name="15" Desc="I3"/>
+            <Port Name="16" Desc="I3'"/>
+            <Port Name="17" Desc="I4"/>
+            <Port Name="18" Desc="I4'"/>
+            <Port Name="19" Desc="NULL"/>
+            <Port Name="20" Desc="NULL"/>
+            <Port Name="21" Desc="NULL"/>
+            <Port Name="22" Desc="NULL"/>
+            <Port Name="23" Desc="NULL"/>
+            <Port Name="24" Desc="NULL"/>
+          </Board>
+        </Device>
+        <Device DeviceClass="SI" Name="2HD" Desc="信号灯" Type="CJEL.AD11-22/DC220V/R"
+          PlaceArea="FrontPlate" Row="3" Column="1" X="145.149933792639" Y="1333.9507865640203"
+          Height="28.799999999999955" Width="28.799999999999955" Depth="53.4"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="OTHD" Name="2S" Desc="五防电编码锁" Type="五防电编码锁" PlaceArea="FrontPlate"
+          Row="3" Column="2" X="216.99991728627492" Y="1331.25079258612" Height="28" Width="64"
+          Depth="0" AreaX="175.00007502133508" AreaY="77" AreaHeight="2038"
+          AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="SI" Name="2LD" Desc="信号灯" Type="CJEL.AD11-22/DC220V/G"
+          PlaceArea="FrontPlate" Row="3" Column="3" X="289.149933792639" Y="1333.9507865640203"
+          Height="28.799999999999955" Width="28.799999999999955" Depth="53.4"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="IED" Name="3n" Desc="测控装置" Type="NR.ZD_PCS-9705-GA-1-N-1A"
+          PlaceArea="FrontPlate" Row="4" Column="1" X="224.99999451903898" Y="1193.4500060221098"
+          Height="177.79999999999995" Width="450" Depth="305" AreaX="175.00007502133508" AreaY="77"
+          AreaHeight="2038" AreaWidth="450.00000221142795">
+          <Board Name="01" Desc="电源插件" Type="NR.CJ_NR1307A">
+            <Port Name="01" Desc="BO"/>
+            <Port Name="02" Desc="BO"/>
+            <Port Name="03" Desc="BO"/>
+            <Port Name="04" Desc="BO"/>
+            <Port Name="05" Desc="NULL"/>
+            <Port Name="06" Desc="+"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="-"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="GND" Desc="GND"/>
+          </Board>
+          <Board Name="02" Desc="开入插件" Type="NR.CJ_NR1510A">
+            <Port Name="01" Desc="BI+"/>
+            <Port Name="02" Desc="BI+"/>
+            <Port Name="03" Desc="BI+"/>
+            <Port Name="04" Desc="BI+"/>
+            <Port Name="05" Desc="BI+"/>
+            <Port Name="06" Desc="BI+"/>
+            <Port Name="07" Desc="BI+"/>
+            <Port Name="08" Desc="BI+"/>
+            <Port Name="09" Desc="BI+"/>
+            <Port Name="10" Desc="BI+"/>
+            <Port Name="11" Desc="BI+"/>
+            <Port Name="12" Desc="BI+"/>
+            <Port Name="13" Desc="BI+"/>
+            <Port Name="14" Desc="BI+"/>
+            <Port Name="15" Desc="BI+"/>
+            <Port Name="16" Desc="BI+"/>
+            <Port Name="17" Desc="BI+"/>
+            <Port Name="18" Desc="BI+"/>
+            <Port Name="19" Desc="BI+"/>
+            <Port Name="20" Desc="BI+"/>
+            <Port Name="21" Desc="BI+"/>
+            <Port Name="22" Desc="BI+"/>
+            <Port Name="23" Desc="BI+"/>
+            <Port Name="24" Desc="BI+"/>
+            <Port Name="25" Desc="BI+"/>
+            <Port Name="26" Desc="BI+"/>
+            <Port Name="27" Desc="BI+"/>
+            <Port Name="28" Desc="COM-"/>
+          </Board>
+          <Board Name="03" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="04" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="05" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="06" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="07" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="08" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="09" Desc="CPU插件" Type="NR.CJ_NR1196B-NM">
+            <Port Name="E1" Desc="Ethernet1"/>
+            <Port Name="E2" Desc="Ethernet2"/>
+            <Port Name="E3" Desc="Ethernet3"/>
+            <Port Name="E4" Desc="Ethernet4"/>
+            <Port Name="G1" Desc="Ethernet5"/>
+            <Port Name="G2" Desc="Ethernet6"/>
+            <Port Name="G3" Desc="Ethernet7"/>
+            <Port Name="G4" Desc="Ethernet8"/>
+            <Port Name="G5" Desc="Ethernet9"/>
+            <Port Name="G6" Desc="Ethernet10"/>
+            <Port Name="01" Desc="NULL"/>
+            <Port Name="02" Desc="NULL"/>
+            <Port Name="03" Desc="NULL"/>
+            <Port Name="04" Desc="+"/>
+            <Port Name="05" Desc="SGND"/>
+            <Port Name="06" Desc="NULL"/>
+            <Port Name="07" Desc="NULL"/>
+            <Port Name="08" Desc="NULL"/>
+            <Port Name="09" Desc="NULL"/>
+            <Port Name="10" Desc="NULL"/>
+            <Port Name="11" Desc="-"/>
+            <Port Name="12" Desc="NULL"/>
+            <Port Name="13" Desc="NULL"/>
+            <Port Name="14" Desc="NULL"/>
+          </Board>
+          <Board Name="11" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="12" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="13" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="14" Desc="空面板" Type="NR.YJ2.JGJ.MB_NR1000"/>
+          <Board Name="15" Desc="模拟量输入插件" Type="NR.CJ_NR1401M-5U4I-1A02-A">
+            <Port Name="01" Desc="U1"/>
+            <Port Name="02" Desc="U1'"/>
+            <Port Name="03" Desc="U2"/>
+            <Port Name="04" Desc="U2'"/>
+            <Port Name="05" Desc="U3"/>
+            <Port Name="06" Desc="U3'"/>
+            <Port Name="07" Desc="U4"/>
+            <Port Name="08" Desc="U4'"/>
+            <Port Name="09" Desc="U5"/>
+            <Port Name="10" Desc="U5'"/>
+            <Port Name="11" Desc="I1"/>
+            <Port Name="12" Desc="I1'"/>
+            <Port Name="13" Desc="I2"/>
+            <Port Name="14" Desc="I2'"/>
+            <Port Name="15" Desc="I3"/>
+            <Port Name="16" Desc="I3'"/>
+            <Port Name="17" Desc="I4"/>
+            <Port Name="18" Desc="I4'"/>
+            <Port Name="19" Desc="NULL"/>
+            <Port Name="20" Desc="NULL"/>
+            <Port Name="21" Desc="NULL"/>
+            <Port Name="22" Desc="NULL"/>
+            <Port Name="23" Desc="NULL"/>
+            <Port Name="24" Desc="NULL"/>
+          </Board>
+        </Device>
+        <Device DeviceClass="SI" Name="3HD" Desc="信号灯" Type="CJEL.AD11-22/DC220V/R"
+          PlaceArea="FrontPlate" Row="5" Column="1" X="145.149940395185" Y="1065.0507865640202"
+          Height="28.799999999999955" Width="28.799999999999955" Depth="53.4"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="OTHD" Name="3S" Desc="五防电编码锁" Type="五防电编码锁" PlaceArea="FrontPlate"
+          Row="5" Column="2" X="216.99991728627492" Y="1067.25079258612" Height="28" Width="64"
+          Depth="0" AreaX="175.00007502133508" AreaY="77" AreaHeight="2038"
+          AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="SI" Name="3LD" Desc="信号灯" Type="CJEL.AD11-22/DC220V/G"
+          PlaceArea="FrontPlate" Row="5" Column="3" X="289.149940395185" Y="1065.0507865640202"
+          Height="28.799999999999955" Width="28.799999999999955" Depth="53.4"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="KK" Name="3ZKK2" Desc="微型断路器" Type="Nader.1P-C-1A" PlaceArea="UH01"
+          Row="1" Column="1" X="164.82554151859995" Y="17.5" Height="82" Width="18" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="3ZKK1" Desc="微型断路器" Type="Nader.3P-C-1A" PlaceArea="UH01"
+          Row="1" Column="2" X="200.82554151859995" Y="17.5" Height="82" Width="54" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="3K2" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="3" X="245.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="3K1" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="4" X="281.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="2ZKK2" Desc="微型断路器" Type="Nader.1P-C-1A" PlaceArea="UH01"
+          Row="1" Column="5" X="308.82554151859995" Y="17.5" Height="82" Width="18" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="2ZKK1" Desc="微型断路器" Type="Nader.3P-C-1A" PlaceArea="UH01"
+          Row="1" Column="6" X="344.82554151859995" Y="17.5" Height="82" Width="54" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="2K2" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="7" X="389.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="2K1" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="8" X="425.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="7K2" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="9" X="461.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="KK" Name="7K1" Desc="微型断路器" Type="Nader.2P-C-3A-DC" PlaceArea="UH01"
+          Row="1" Column="10" X="497.82554151859995" Y="17.5" Height="82" Width="36" Depth="75"
+          AreaX="1000.3489169628001" AreaY="2080.2965150622094" AreaHeight="35"
+          AreaWidth="671.6510830371999"/>
+        <Device DeviceClass="BS" Name="2KK" Desc="转换开关" Type="ELX.LW21-16D/49.6201.2BNR2"
+          PlaceArea="FrontSidePlate2" Row="1" Column="1" X="63.999954690114464"
+          Y="1491.4015791501402" Height="106" Width="74.999999999999545" Depth="0"
+          AreaX="625.000077232763" AreaY="77" AreaHeight="2038" AreaWidth="129.99992276723697"/>
+        <Device DeviceClass="BS" Name="3KK" Desc="转换开关" Type="ELX.LW21-16D/49.6201.2BNR2"
+          PlaceArea="FrontSidePlate2" Row="2" Column="1" X="63.999961292664466" Y="1224.70157915014"
+          Height="106" Width="74.999999999999545" Depth="0" AreaX="625.000077232763" AreaY="77"
+          AreaHeight="2038" AreaWidth="129.99992276723697"/>
+        <Device DeviceClass="YB" Name="7LP1" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="1" Color="浅驼色" LinkContent="置检修状态"
+          X="52.999964519641935" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP2" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="2" Color="浅驼色" LinkContent="解除闭锁"
+          X="95.999964519641935" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP3" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="3" Color="浅驼色" LinkContent="就地状态"
+          X="138.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP4" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="4" Color="浅驼色" LinkContent=""
+          X="181.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP5" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="5" Color="浅驼色" LinkContent=""
+          X="224.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP6" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="6" Color="浅驼色" LinkContent=""
+          X="267.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP7" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="7" Color="浅驼色" LinkContent=""
+          X="310.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP8" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="8" Color="浅驼色" LinkContent=""
+          X="353.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="7LP9" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="1" Column="9" Color="浅驼色" LinkContent=""
+          X="396.99996451964194" Y="681.35078656400992" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP1" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="1" Color="浅驼色" LinkContent="置检修状态"
+          X="52.999964519641935" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP2" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="2" Color="浅驼色" LinkContent="解除闭锁"
+          X="95.999964519641935" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP3" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="3" Color="浅驼色" LinkContent="同期解除"
+          X="138.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP4" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="4" Color="浅驼色" LinkContent=""
+          X="181.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP5" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="5" Color="浅驼色" LinkContent=""
+          X="224.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP6" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="6" Color="浅驼色" LinkContent=""
+          X="267.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP7" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="7" Color="浅驼色" LinkContent=""
+          X="310.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP8" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="8" Color="浅驼色" LinkContent=""
+          X="353.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="2LP9" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="2" Column="9" Color="浅驼色" LinkContent=""
+          X="396.99996451964194" Y="592.55078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP1" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="1" Color="浅驼色" LinkContent="置检修状态"
+          X="52.999964519641935" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP2" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="2" Color="浅驼色" LinkContent="解除闭锁"
+          X="95.999964519641935" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP3" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="3" Color="浅驼色" LinkContent="同期解除"
+          X="138.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP4" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="4" Color="浅驼色" LinkContent=""
+          X="181.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP5" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="5" Color="浅驼色" LinkContent=""
+          X="224.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP6" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="6" Color="浅驼色" LinkContent=""
+          X="267.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP7" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="7" Color="浅驼色" LinkContent=""
+          X="310.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP8" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="8" Color="浅驼色" LinkContent=""
+          X="353.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="YB" Name="3LP9" Desc="压板" Type="LYHT.XH17W2T/DKZ"
+          PlaceArea="FrontPlate" Row="3" Column="9" Color="浅驼色" LinkContent=""
+          X="396.99996451964194" Y="503.75078656401" Height="45" Width="13" Depth="31.8"
+          AreaX="175.00007502133508" AreaY="77" AreaHeight="2038" AreaWidth="450.00000221142795"/>
+        <Device DeviceClass="ODF" Name="ODF" Desc="光纤配线架" Type="BR.NR-ODF-2U/24(24ST/M)"
+          PlaceArea="UD01" Row="1" Column="1" X="225.00000110573319" Y="17.899999999999864"
+          Height="88.099999999999909" Width="450" Depth="261" AreaX="1110.99999889427"
+          AreaY="630.64999999999009" AreaHeight="35" AreaWidth="450">
+          <Board Name="1.01" Desc="多模光纤$ST"/>
+          <Board Name="1.02" Desc="多模光纤$ST"/>
+          <Board Name="1.03" Desc="多模光纤$ST"/>
+          <Board Name="1.04" Desc="多模光纤$ST"/>
+          <Board Name="1.05" Desc="多模光纤$ST"/>
+          <Board Name="1.06" Desc="多模光纤$ST"/>
+          <Board Name="1.07" Desc="多模光纤$ST"/>
+          <Board Name="1.08" Desc="多模光纤$ST"/>
+          <Board Name="1.09" Desc="多模光纤$ST"/>
+          <Board Name="1.10" Desc="多模光纤$ST"/>
+          <Board Name="1.11" Desc="多模光纤$ST"/>
+          <Board Name="1.12" Desc="多模光纤$ST"/>
+          <Board Name="2.01" Desc="多模光纤$ST"/>
+          <Board Name="2.02" Desc="多模光纤$ST"/>
+          <Board Name="2.03" Desc="多模光纤$ST"/>
+          <Board Name="2.04" Desc="多模光纤$ST"/>
+          <Board Name="2.05" Desc="多模光纤$ST"/>
+          <Board Name="2.06" Desc="多模光纤$ST"/>
+          <Board Name="2.07" Desc="多模光纤$ST"/>
+          <Board Name="2.08" Desc="多模光纤$ST"/>
+          <Board Name="2.09" Desc="多模光纤$ST"/>
+          <Board Name="2.10" Desc="多模光纤$ST"/>
+          <Board Name="2.11" Desc="多模光纤$ST"/>
+          <Board Name="2.12" Desc="多模光纤$ST"/>
+        </Device>
+        <Device DeviceClass="BS" Name="2QK" Desc="转换开关" Type="ELX.LW21-16/4.6076.4BNR2"
+          PlaceArea="FrontSidePlate1" Row="1" Column="1" X="66.000093952769475"
+          Y="1491.4016125713601" Height="106" Width="74.999999999999488" Depth="0" AreaX="45"
+          AreaY="76.999966578790008" AreaHeight="2038.00003342121" AreaWidth="130.00007723276303"/>
+        <Device DeviceClass="BS" Name="3QK" Desc="转换开关" Type="ELX.LW21-16/4.6076.4BNR2"
+          PlaceArea="FrontSidePlate1" Row="2" Column="1" X="66.000104946432543" Y="1224.70161257136"
+          Height="106" Width="74.999999999999545" Depth="0" AreaX="45" AreaY="76.999966578790008"
+          AreaHeight="2038.00003342121" AreaWidth="130.00007723276303"/>
+      </Cubicle>
+
+    </Region>
+  </Substation>
+</SDL>
